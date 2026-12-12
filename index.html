@@ -30,9 +30,9 @@ header p{margin:6px 0 0;color:var(--sub)}
   <h1><input data-info="title" aria-label="제목" disabled></h1>
   <p><input data-info="subtitle" aria-label="부제" disabled></p>
 </header>
-<style>button.act[data-add]{background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
-button.act[data-add]:enabled:active,button.act[data-add]:enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
-@media (hover:hover){button.act[data-add]:enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
+<style>button.act:is([data-add],#applyHotel){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
+button.act:is([data-add],#applyHotel):enabled:active,button.act:is([data-add],#applyHotel):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
+@media (hover:hover){button.act:is([data-add],#applyHotel):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
 <style>.col{min-width:0}
 @media (min-width:960px){main{max-width:1320px;padding-left:32px;padding-right:32px}.cols{display:grid;gap:0 28px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a b" "a c"}}
 @media (min-width:1500px){main{max-width:2240px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}</style>
@@ -90,7 +90,11 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <h2>🏨 숙소</h2>
 <div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
 <button class="act" id="base-hotels" data-base="hotels" hidden>기본 항목 불러오기</button>
-<button class="act" data-add="hotels" disabled>+ 숙소 추가</button></div>
+<button class="act" data-add="hotels" disabled>+ 숙소 추가</button>
+<details style="margin-top:14px" open><summary>예약 사이트에서 복사해 붙여 넣기</summary>
+<textarea id="hotelPaste" aria-label="숙소 글자" rows="4" placeholder="숙소 이름, 평점, 요금이 보이는 부분을 복사해 붙여 넣으세요" style="margin-top:8px" disabled></textarea>
+<input id="hotelLink" aria-label="숙소 링크" placeholder="링크 (https://…)" style="margin-top:8px" disabled>
+<button class="act" id="applyHotel" disabled>붙여 넣은 숙소 추가</button><p class="sub" id="hotelMsg" role="status" style="margin-bottom:0"></p></details></div>
 
 <h2>💰 1인 예산 (만 원)</h2>
 <div class="card"><div class="items" id="budget"></div><div class="empty">항목이 없어요</div>
@@ -338,6 +342,47 @@ if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).sta
     if(u&&!started){db=firebase.firestore();status('입력하고 다른 곳을 누르면 저장돼요.');start()}
   });
 }
+function parseHotel(text,link){
+  const url=(String(link||'').match(/https?:\/\/\S+/)||String(text).match(/https?:\/\/\S+/)||[''])[0];
+  const lines=String(text).replace(/https?:\/\/\S+/g,'').split(/\n+/).map(s=>s.trim()).filter(Boolean);
+  let rating='';
+  for(const l of lines){
+    const m=l.match(/(?<![\d.,])(10(?:\.0)?|\d\.\d)\s*\/\s*(10|5)(?!\d)/); if(m){rating=m[1]+'/'+m[2];break}
+  }
+  if(!rating)for(const l of lines){
+    const m=l.match(/(?:평점|평가|리뷰 점수)\s*:?\s*(10(?:\.0)?|\d\.\d)(?!\d)/)||l.match(/^(?:★\s*)?(10\.0|\d\.\d)(?:\s*(?:점|★))?(?:\s*\(.*|\s+(?:최고|우수|매우|좋|훌륭|환상|만족|추천).*)?$/);
+    if(m){rating=m[1];break}
+  }
+  const prices=[];
+  lines.forEach(l=>{
+    if(/할인\s*(?:금액|혜택)|쿠폰|적립|포인트|캐시|절약|마일/.test(l))return;
+    for(const m of l.matchAll(/(?:₩|￦|KRW)\s*([\d,]+)|([\d,]+)\s*원/g)){
+      const v=Number((m[1]||m[2]).replace(/,/g,''));
+      if(v>=10000&&!prices.includes(v))prices.push(v);
+    }
+  });
+  prices.sort((a,b)=>a-b);
+  const noise=/^(?:광고|특가|인기|예약|객실|사진|지도|저장|공유|개요|리뷰|평점|가격|요금|위치|뒤로|홈|검색|로그인|무료|최저가|할인|쿠폰|편의|체크|선택|더보기|모두 보기|Google|아고다|agoda|Trip\.com|트립닷컴|야놀자|NOL)(?![가-힣A-Za-z])/i;
+  const names=lines.filter(l=>l.length>=2&&l.length<=70&&/[가-힣A-Za-z]{2}/.test(l)&&!noise.test(l)&&!/₩|￦|KRW|\d\s*원|\d+월\s*\d+일|^\d|★|성급$|^(?:최고|우수|매우 좋음|좋음|훌륭함)/.test(l));
+  let name=names.find(l=>/호텔|료칸|리조트|호스텔|게스트\s*하우스|스테이|레지던스|hotel|\binn\b|hostel|resort|ryokan|stay|MONday|도미\s*인/i.test(l))||names[0]||'';
+  if(!name&&url){
+    try{
+      const u=new URL(url),part=u.pathname.split('/'),i=part.indexOf('hotel');
+      name=u.searchParams.get('q')||u.searchParams.get('hotelName')||(/agoda/.test(u.hostname)&&i>0?part[i-1].replace(/[-_]+/g,' '):'');
+    }catch(e){}
+  }
+  const won=v=>v.toLocaleString('ko-KR')+'원';
+  const memo=[rating&&'평점 '+rating,prices.length>1&&'다른 금액: '+prices.slice(1,4).map(won).join(', ')].filter(Boolean).join(' · ');
+  return {name:name.slice(0,300),price:prices.length?won(prices[0]):'',memo,url:url.slice(0,300)};
+}
+$('applyHotel').onclick=()=>{
+  const h=parseHotel($('hotelPaste').value,$('hotelLink').value);
+  if(!h.name&&!h.price&&!h.url){$('hotelMsg').textContent='이름, 요금, 링크를 찾지 못했어요. 숙소 이름과 요금이 보이는 부분을 복사해 주세요.';return}
+  write('hotels',()=>db.collection('hotels').add({...h,order:Date.now()}));
+  $('hotelPaste').value='';$('hotelLink').value='';
+  const miss=[!h.name&&'이름',!h.price&&'요금'].filter(Boolean);
+  $('hotelMsg').textContent='숙소를 추가했어요. '+(miss.length?miss.join(', ')+'은 직접 적어 주세요.':'이름과 요금이 맞는지 확인해 주세요.');
+};
 </script>
 </main>
 </body>
