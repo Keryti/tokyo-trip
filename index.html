@@ -94,10 +94,11 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 </section>
 <section class="panel p-food">
 <h2>🍜 맛집리스트</h2>
-<div class="card cards"><div class="food-list"><input id="foodLink" aria-label="구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
+<div class="card cards"><input id="foodLink" aria-label="구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
 <button class="act" id="applyFood" disabled>링크로 맛집 추가</button><p class="sub" id="foodMsg" role="status"></p>
-<div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div>
-</div><div class="food-map"><div id="pins"></div><iframe id="gmap" title="선택한 맛집의 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe></div></div>
+<div class="food-map"><iframe id="gmap" title="선택한 맛집의 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe></div>
+<h3 class="listname">📋 맛집 목록</h3>
+<div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div></div>
 </section>
 <section class="panel p-hotel">
 <h2>🏨 숙소</h2>
@@ -132,14 +133,20 @@ main{max-width:720px}
 .plan{background:var(--tint);margin:0}
 .dayname{display:none;margin:0 0 4px;font-size:1rem;color:var(--ai)}
 .tabs button{background:var(--bg)}
-.food-list,.food-map{min-width:0}
-#food{margin-top:10px}
-.cards #food .row{grid-template-columns:minmax(0,1fr) 84px;gap:6px 8px}
+.food-map{margin-top:10px}.food-map:has(#gmap[hidden]){display:none}
+#gmap{margin:0;display:block}#gmap[hidden]{display:none}
+.listname{font-size:1rem;margin:18px 0 8px;color:var(--ai)}
+#food{counter-reset:food}
+.cards #food .row{grid-template-columns:28px minmax(0,1fr) 72px;gap:6px 8px;align-items:center}
+#food .row::before{counter-increment:food;content:counter(food);grid-column:1;grid-row:1;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--ai);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.cards #food .row.on{border-color:var(--ai)}#food .row.on::before{background:var(--ai);color:var(--bg)}
 #food input[data-k=map]{display:none}
-#food input[data-k=name]{grid-column:1;font-weight:700}
-#food input[data-k=rating]{grid-column:2}
-#food input[data-k=memo]{grid-column:1/3}
-#food .row .del{justify-self:end}
+#food input[data-k=name]{grid-column:2;font-weight:700}
+#food input[data-k=rating]{grid-column:3}
+#food input[data-k=addr],#food input[data-k=memo]{grid-column:2/4}
+#food .acts{grid-column:2/4;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#food .acts .del{margin-left:auto}
+.see{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 11px}
 .p-memo{display:flex;flex-direction:column}.p-memo>.card{flex:1;display:flex}.p-memo textarea{flex:1;min-height:180px}
 @media (min-width:760px){main{max-width:1100px;padding-left:24px;padding-right:24px}
 .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -155,11 +162,10 @@ main{max-width:720px}
 .plan .row{grid-template-columns:minmax(0,1fr) auto}
 .plan .row input[data-k=time]{grid-column:1;grid-row:1}.plan .row .del{grid-column:2;grid-row:1}
 .plan .row input[data-k=title],.plan .row .memo{grid-column:1/3}
-.p-food>.card{display:grid;gap:18px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
-.food-map{display:flex;flex-direction:column}.food-map #pins{margin:0}
-#gmap:not([hidden]){flex:1;min-height:420px}
-.food-map:has(#gmap[hidden]){display:flex;align-items:center;justify-content:center;min-height:200px;border:1px dashed var(--line);border-radius:12px}
-.food-map:has(#gmap[hidden])::after{content:'가게를 추가하면 여기에 지도가 보여요';color:var(--sub)}}
+#gmap{height:420px}
+.cards #food .row{grid-template-columns:28px minmax(0,1.3fr) 72px minmax(0,1.5fr) minmax(0,1.5fr) auto;margin-bottom:6px}
+#food input[data-k=addr]{grid-column:4;grid-row:1}#food input[data-k=memo]{grid-column:5;grid-row:1}
+#food .acts{grid-column:6;grid-row:1}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -219,7 +225,7 @@ const FIELDS={
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['name','숙소 이름',''],['price','요금',''],['memo','메모',''],['url','링크 (https://…)','url']],
   tips:[['text','주의사항','area']],
-  food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','평점',''],['memo','메모 (지역·메뉴·영업일)','']]
+  food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','평점',''],['addr','주소',''],['memo','메모 (지역·메뉴·영업일)','']]
 };
 const kind=n=>n.startsWith('day')?'day':n;
 function total(){let s=0;document.querySelectorAll('#budget .v').forEach(e=>s+=Number(e.value)||0);$('sum').textContent=Math.round(s*10)/10}
@@ -235,7 +241,7 @@ function makeRow(name,id){
     i.onchange=async()=>{
       if(name==='food'&&key==='map'){
         const p=await readPlace(i.value);
-        const data=p?{map:p.map,lat:p.lat,lng:p.lng,...(p.name&&{name:p.name})}:{map:i.value,lat:null,lng:null};
+        const data=p?{map:p.map,lat:p.lat,lng:p.lng,addr:p.addr,...(p.name&&{name:p.name})}:{map:i.value,lat:null,lng:null};
         if(p)i.value=p.map;picked=id;return write(path,()=>db.doc(path).update(data));
       }
       const val=type==='check'?i.checked:type==='v'?Number(i.value)||0:i.value;write(path,()=>db.doc(path).update({[key]:val}))};
@@ -247,6 +253,11 @@ function makeRow(name,id){
   del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
   const memo=row.querySelector('.memo');
   memo?row.insertBefore(del,memo):row.appendChild(del);
+  if(name==='food'){
+    const see=el('button',{type:'button',className:'see',textContent:'📍 지도에서 보기'});
+    see.onclick=()=>{picked=id;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
+    const acts=el('div',{className:'acts'});acts.append(see,row.querySelector('a.gopen'),del);row.appendChild(acts);
+  }
   return row;
 }
 
@@ -450,7 +461,7 @@ function parseMap(link){
   let q=u.searchParams.get('q')||u.searchParams.get('query')||'';
   const isPos=s=>/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(s);
   if(place&&!isPos(dec(place[1])))r.name=dec(place[1]);
-  else if(q&&!isPos(q)){const p=q.split(',').map(s=>s.trim()).filter(Boolean);r.name=/^(〒|\d)/.test(p[0])?p[p.length-1]:p[0]}
+  else if(q&&!isPos(q)){const p=q.split(',').map(s=>s.trim()).filter(Boolean);const back=/^(〒|\d)/.test(p[0]);r.name=back?p[p.length-1]:p[0];r.addr=(back?p.slice(0,-1):p.slice(1)).join(', ')}
   const m=u.href.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||u.href.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||(isPos(q)?q.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/):null);
   if(m){r.lat=+m[1];r.lng=+m[2]}
   return r;
@@ -466,15 +477,15 @@ async function readPlace(text){
   const p=parseMap(full);
   // 공유 글에 가게 이름이 같이 있으면 링크에 이름이 없을 때 씁니다.
   if(!p.name){const before=String(text).split(url)[0].trim().split('\n')[0];if(before&&before.length<=80)p.name=before}
-  return {map:url,name:p.name||'',lat:p.lat??null,lng:p.lng??null,failed};
+  return {map:url,name:p.name||'',addr:p.addr||'',lat:p.lat??null,lng:p.lng??null,failed};
 }
 let picked=null,places=[];
 const mapQuery=d=>d.lat!=null&&d.lng!=null?d.lat+','+d.lng:d.name?d.name+' 도쿄':'';
 function drawMap(){
-  const list=places.filter(mapQuery),box=$('pins'),frame=$('gmap');
+  const list=places.filter(mapQuery),frame=$('gmap');
   const cur=list.find(d=>d.id===picked)||list[0];
   frame.hidden=!cur;
-  box.replaceChildren(...list.map(d=>{const b=el('button',{type:'button',className:'pin',textContent:'📍 '+(d.name||'이름 없는 가게')});b.setAttribute('aria-pressed',d===cur);b.onclick=()=>{picked=d.id;drawMap()};return b}));
+  document.querySelectorAll('#food .row').forEach(r=>r.classList.toggle('on',!!cur&&r.dataset.id===cur.id));
   if(!cur)return;
   const src='https://maps.google.com/maps?q='+encodeURIComponent(mapQuery(cur))+'&z=16&hl=ko&output=embed';
   if(frame.getAttribute('src')!==src)frame.src=src;
