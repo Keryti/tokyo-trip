@@ -38,9 +38,6 @@ header p{margin:6px 0 0;color:var(--sub)}
 <style>button.act:is([data-add],#applyHotel,#applyFood){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
 button.act:is([data-add],#applyHotel,#applyFood):enabled:active,button.act:is([data-add],#applyHotel,#applyFood):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
 @media (hover:hover){button.act:is([data-add],#applyHotel,#applyFood):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
-<style>.col{min-width:0}
-@media (min-width:960px){main{max-width:1320px;padding-left:32px;padding-right:32px}.cols{display:grid;gap:0 28px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a b" "a c"}}
-@media (min-width:1500px){main{max-width:2240px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}</style>
 <style>header input{background:transparent;border-color:transparent;padding:2px 0;font-weight:inherit}header input:enabled:hover,header input:focus{border-color:var(--line)}</style>
 
 
@@ -67,7 +64,20 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <div style="margin-top:14px;text-align:right"><span class="sub" id="who"></span> <button class="act" id="auth" style="width:auto;padding:6px 14px">Google로 로그인</button></div>
 <div class="bar" id="status" role="status">불러오는 중…</div>
 
-<div class="cols"><div class="col" style="grid-area:a">
+<div class="dash">
+<section class="panel p-flight">
+<h2>✈️ 항공편</h2>
+<div class="flights"><div class="card"><label class="f">가는 편 (12/28)</label><div class="ticket" id="tk-out"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-out"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
+<div class="card"><label class="f">오는 편 (12/31)</label><div class="ticket" id="tk-back"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-back"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
+</div>
+<p class="sub">2명 항공료 합계: <b id="air">0</b>원</p>
+<style>.pick{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:6px}.pick:disabled{cursor:default;opacity:.7}.file{display:block;margin-top:6px}summary{cursor:pointer;font-weight:700}</style>
+<details class="card"><summary>네이버에서 복사해 붙여 넣기</summary>
+<textarea id="paste" aria-label="항공편 글자" rows="4" placeholder="인천ICN도쿄NRT&#10;12.28.(월) 08:35~11:05직항02시간 30분" style="margin-top:8px"></textarea>
+<button class="act" id="applyPaste" data-apply>붙여 넣은 항공편 적용</button><p class="sub" id="pasteMsg" role="status"></p></details>
+<p class="sub"><a href="https://flight.naver.com/">네이버 항공권 열기</a></p>
+</section>
+<section class="panel p-plan">
 <h2>🗓️ 일정</h2>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="days"></div>
@@ -81,53 +91,76 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 .ticket b{display:block;font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}.ticket small{color:var(--sub)}
 .ticket .to{text-align:right}.ticket .mid{text-align:center;color:var(--sub);font-size:.8rem;border-bottom:2px dashed var(--line);padding-bottom:4px}
 .edit{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.edit summary{font-weight:400;font-size:.88rem;color:var(--ai)}.edit .grid{margin-top:8px}</style>
-<h2>✈️ 항공편</h2>
-<div class="card"><label class="f">가는 편 (12/28)</label><div class="ticket" id="tk-out"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-out"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
-<div class="card"><label class="f">오는 편 (12/31)</label><div class="ticket" id="tk-back"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-back"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
-<p class="sub">2명 항공료 합계: <b id="air">0</b>원</p>
-<style>.pick{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:6px}.pick:disabled{cursor:default;opacity:.7}.file{display:block;margin-top:6px}summary{cursor:pointer;font-weight:700}</style>
-<details class="card" open><summary>네이버에서 복사해 붙여 넣기</summary>
-<textarea id="paste" aria-label="항공편 글자" rows="4" placeholder="인천ICN도쿄NRT&#10;12.28.(월) 08:35~11:05직항02시간 30분" style="margin-top:8px"></textarea>
-<button class="act" id="applyPaste" data-apply>붙여 넣은 항공편 적용</button><p class="sub" id="pasteMsg" role="status"></p></details>
-<p class="sub"><a href="https://flight.naver.com/">네이버 항공권 열기</a></p>
-
-</div><div class="col" style="grid-area:b">
+</section>
+<section class="panel p-food">
 <h2>🍜 맛집리스트</h2>
-<div class="card cards"><input id="foodLink" aria-label="구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
+<div class="card cards"><div class="food-list"><input id="foodLink" aria-label="구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
 <button class="act" id="applyFood" disabled>링크로 맛집 추가</button><p class="sub" id="foodMsg" role="status"></p>
 <div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div>
-<div id="pins"></div><iframe id="gmap" title="선택한 맛집의 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe></div>
-
+</div><div class="food-map"><div id="pins"></div><iframe id="gmap" title="선택한 맛집의 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe></div></div>
+</section>
+<section class="panel p-hotel">
 <h2>🏨 숙소</h2>
 <div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
 <button class="act" id="base-hotels" data-base="hotels" hidden>기본 항목 불러오기</button>
 <button class="act" data-add="hotels" disabled>+ 숙소 추가</button>
-<details style="margin-top:14px" open><summary>예약 사이트에서 복사해 붙여 넣기</summary>
+<details style="margin-top:14px"><summary>예약 사이트에서 복사해 붙여 넣기</summary>
 <textarea id="hotelPaste" aria-label="숙소 글자" rows="4" placeholder="숙소 이름, 평점, 요금이 보이는 부분을 복사해 붙여 넣으세요" style="margin-top:8px" disabled></textarea>
 <input id="hotelLink" aria-label="숙소 링크" placeholder="링크 (https://…)" style="margin-top:8px" disabled>
 <button class="act" id="applyHotel" disabled>붙여 넣은 숙소 추가</button><p class="sub" id="hotelMsg" role="status" style="margin-bottom:0"></p></details></div>
-
-<h2>💰 1인 예산 (만 원)</h2>
-<div class="card"><div class="items" id="budget"></div><div class="empty">항목이 없어요</div>
-<button class="act" id="base-budget" data-base="budget" hidden>기본 항목 불러오기</button>
-<button class="act" data-add="budget" disabled>+ 항목 추가</button>
-<p style="text-align:right;font-weight:700;color:var(--red);margin:10px 0 0">합계 약 <span id="sum">0</span>만 원</p></div>
-
-</div><div class="col" style="grid-area:c">
+</section>
+<section class="panel p-todo">
 <h2>✅ 준비 체크리스트</h2>
 <div class="card"><div class="items" id="todo"></div><div class="empty">항목이 없어요</div>
 <button class="act" id="base-todo" data-base="todo" hidden>기본 항목 불러오기</button>
 <button class="act" data-add="todo" disabled>+ 할 일 추가</button></div>
-
+</section>
+<section class="panel p-memo">
 <h2>📝 자유 메모</h2>
 <div class="card"><textarea data-info="note" aria-label="자유 메모" placeholder="가고 싶은 곳, 먹고 싶은 것 등" disabled></textarea></div>
-
-<h2>⚠️ 연말 주의</h2>
-<div class="card"><div class="items" id="tips"></div><div class="empty">항목이 없어요</div>
-<button class="act" id="base-tips" data-base="tips" hidden>기본 항목 불러오기</button>
-<button class="act" data-add="tips" disabled>+ 주의사항 추가</button></div>
-
-</div></div>
+</section>
+</div>
+<style>
+main{max-width:720px}
+.dash{display:grid;gap:18px;grid-template-columns:minmax(0,1fr);margin-top:18px}
+.panel{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.panel>h2{margin:0 0 14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.panel>.card{background:none;border:0;border-radius:0;padding:0;margin:0}
+.flights{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.flights .card{margin:0;background:var(--tint)}
+.p-flight details.card{margin:10px 0 0}.p-flight>p.sub{margin:10px 0 0}
+.plan{background:var(--tint);margin:0}
+.dayname{display:none;margin:0 0 4px;font-size:1rem;color:var(--ai)}
+.tabs button{background:var(--bg)}
+.food-list,.food-map{min-width:0}
+#food{margin-top:10px}
+.cards #food .row{grid-template-columns:minmax(0,1fr) 84px;gap:6px 8px}
+#food input[data-k=map]{display:none}
+#food input[data-k=name]{grid-column:1;font-weight:700}
+#food input[data-k=rating]{grid-column:2}
+#food input[data-k=memo]{grid-column:1/3}
+#food .row .del{justify-self:end}
+.p-memo{display:flex;flex-direction:column}.p-memo>.card{flex:1;display:flex}.p-memo textarea{flex:1;min-height:180px}
+@media (min-width:760px){main{max-width:1100px;padding-left:24px;padding-right:24px}
+.dash{grid-template-columns:repeat(2,minmax(0,1fr))}
+.p-flight,.p-plan,.p-food,.p-memo{grid-column:1/-1}
+.flights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1100px){main{max-width:1760px}
+.dash{grid-template-columns:repeat(3,minmax(0,1fr))}
+.p-memo{grid-column:auto}
+.p-plan .tabs{display:none}
+#days{display:grid;gap:12px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.plan[hidden]{display:block}
+.dayname{display:block}
+.plan .row{grid-template-columns:minmax(0,1fr) auto}
+.plan .row input[data-k=time]{grid-column:1;grid-row:1}.plan .row .del{grid-column:2;grid-row:1}
+.plan .row input[data-k=title],.plan .row .memo{grid-column:1/3}
+.p-food>.card{display:grid;gap:18px;grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.food-map{display:flex;flex-direction:column}.food-map #pins{margin:0}
+#gmap:not([hidden]){flex:1;min-height:420px}
+.food-map:has(#gmap[hidden]){display:flex;align-items:center;justify-content:center;min-height:200px;border:1px dashed var(--line);border-radius:12px}
+.food-map:has(#gmap[hidden])::after{content:'가게를 추가하면 여기에 지도가 보여요';color:var(--sub)}}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -146,7 +179,7 @@ function el(tag,props){return Object.assign(document.createElement(tag),props)}
 DAYS.forEach((d,i)=>{
   const b=el('button',{textContent:d});b.setAttribute('role','tab');b.onclick=()=>show(i);$('tabs').appendChild(b);
   const c=el('div',{className:'card plan',id:'p'+i});
-  c.innerHTML=`<div class="items" id="day${i+1}"></div><div class="empty">아직 정해진 일정이 없어요</div><button class="act" data-add="day${i+1}" disabled>+ 일정 추가</button>`;
+  c.innerHTML=`<h3 class="dayname">${d}</h3><div class="items" id="day${i+1}"></div><div class="empty">아직 정해진 일정이 없어요</div><button class="act" data-add="day${i+1}" disabled>+ 일정 추가</button>`;
   $('days').appendChild(c);
 });
 function show(i){DAYS.forEach((_,j)=>{$('p'+j).hidden=i!==j;$('tabs').children[j].setAttribute('aria-selected',i===j)})}
@@ -186,7 +219,7 @@ const FIELDS={
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['name','숙소 이름',''],['price','요금',''],['memo','메모',''],['url','링크 (https://…)','url']],
   tips:[['text','주의사항','area']],
-  food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','구글 평점 (직접 입력)',''],['memo','메모 (지역·메뉴·영업일)','']]
+  food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','평점',''],['memo','메모 (지역·메뉴·영업일)','']]
 };
 const kind=n=>n.startsWith('day')?'day':n;
 function total(){let s=0;document.querySelectorAll('#budget .v').forEach(e=>s+=Number(e.value)||0);$('sum').textContent=Math.round(s*10)/10}
@@ -353,7 +386,7 @@ function start(){
     },fail);
     box.onchange=()=>{air();saveFlight(id)};
   });
-  ['day1','day2','day3','day4','budget','todo','hotels','tips','food'].forEach(watchList);
+  ['day1','day2','day3','day4','todo','hotels','food'].forEach(watchList);
 }
 
 if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).startsWith('여기')){
