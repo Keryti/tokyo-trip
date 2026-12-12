@@ -30,6 +30,9 @@ header p{margin:6px 0 0;color:var(--sub)}
   <h1><input data-info="title" aria-label="제목" disabled></h1>
   <p><input data-info="subtitle" aria-label="부제" disabled></p>
 </header>
+<style>.col{min-width:0}
+@media (min-width:960px){main{max-width:1320px;padding-left:32px;padding-right:32px}.cols{display:grid;gap:0 28px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a b" "a c"}}
+@media (min-width:1500px){main{max-width:2240px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}</style>
 <style>header input{background:transparent;border-color:transparent;padding:2px 0;font-weight:inherit}header input:enabled:hover,header input:focus{border-color:var(--line)}</style>
 
 
@@ -56,6 +59,7 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <div style="margin-top:14px;text-align:right"><span class="sub" id="who"></span> <button class="act" id="auth" style="width:auto;padding:6px 14px">Google로 로그인</button></div>
 <div class="bar" id="status" role="status">불러오는 중…</div>
 
+<div class="cols"><div class="col" style="grid-area:a">
 <h2>🗓️ 일정</h2>
 <div class="tabs" role="tablist" id="tabs"></div>
 <div id="days"></div>
@@ -79,6 +83,7 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <button class="act" id="applyPaste" data-apply>붙여 넣은 항공편 적용</button><p class="sub" id="pasteMsg" role="status"></p></details>
 <p class="sub"><a href="https://flight.naver.com/">네이버 항공권 열기</a></p>
 
+</div><div class="col" style="grid-area:b">
 <h2>🏨 숙소</h2>
 <div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
 <button class="act" id="base-hotels" data-base="hotels" hidden>기본 항목 불러오기</button>
@@ -90,6 +95,7 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <button class="act" data-add="budget" disabled>+ 항목 추가</button>
 <p style="text-align:right;font-weight:700;color:var(--red);margin:10px 0 0">합계 약 <span id="sum">0</span>만 원</p></div>
 
+</div><div class="col" style="grid-area:c">
 <h2>✅ 준비 체크리스트</h2>
 <div class="card"><div class="items" id="todo"></div><div class="empty">항목이 없어요</div>
 <button class="act" id="base-todo" data-base="todo" hidden>기본 항목 불러오기</button>
@@ -103,6 +109,7 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <button class="act" id="base-tips" data-base="tips" hidden>기본 항목 불러오기</button>
 <button class="act" data-add="tips" disabled>+ 주의사항 추가</button></div>
 
+</div></div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
