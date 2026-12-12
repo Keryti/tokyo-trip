@@ -187,6 +187,19 @@ main{max-width:720px}
 .plan .items .row .memo{grid-column:1/3;grid-row:3;font-size:.9rem}
 @media (prefers-color-scheme:dark){.plan input[type=time]{color-scheme:dark}}
 </style>
+<style>
+.plan .items .row input.glass,.glasspop{border:1px solid rgba(255,255,255,.85);background:linear-gradient(135deg,rgba(255,255,255,.75),rgba(190,212,255,.32) 55%,rgba(255,255,255,.55));-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px #fff,inset 0 -5px 10px rgba(120,150,220,.14),0 6px 18px rgba(31,58,104,.18)}
+.plan .items .row input.glass{width:134px;border-radius:99px;padding:8px 14px;text-align:center;cursor:pointer;font-variant-numeric:tabular-nums;letter-spacing:.02em;transition:transform .2s ease,box-shadow .2s ease}
+.plan .items .row input.glass:enabled:hover{transform:translateY(-1px);box-shadow:inset 0 1px 1px #fff,inset 0 -5px 10px rgba(120,150,220,.2),0 9px 22px rgba(31,58,104,.24)}
+.glasspop{position:absolute;z-index:20;width:264px;max-width:calc(100vw - 16px);max-height:320px;overflow:auto;border-radius:20px;padding:10px;display:flex;flex-direction:column;gap:6px;background:linear-gradient(135deg,rgba(255,255,255,.82),rgba(205,222,255,.62) 55%,rgba(255,255,255,.76))}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;max-height:220px;overflow:auto;padding:2px}
+.slot{font:inherit;font-size:.85rem;cursor:pointer;color:var(--ink);border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.45);border-radius:99px;padding:6px 0;box-shadow:inset 0 1px 1px rgba(255,255,255,.9);font-variant-numeric:tabular-nums}
+.slot.wide{padding:8px 12px;text-align:left;flex:none}
+.slot:hover,.slot:focus-visible{background:rgba(255,255,255,.9)}
+.slot[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--bg)}
+.plan .items .row .acts{grid-column:1/3;grid-row:4;display:flex;flex-wrap:wrap;gap:6px}
+@media (prefers-color-scheme:dark){.plan .items .row input.glass,.glasspop,.slot{border-color:rgba(255,255,255,.2);background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(120,160,255,.12) 55%,rgba(255,255,255,.08));box-shadow:inset 0 1px 1px rgba(255,255,255,.25),0 6px 18px rgba(0,0,0,.4)}.glasspop{background:rgba(35,44,59,.82)}.slot[aria-pressed=true]{background:var(--ai)}}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -256,7 +269,8 @@ function makeRow(name,id){
   FIELDS[kind(name)].forEach(([key,label,type])=>{
     const i=el(type==='area'?'textarea':'input',{disabled:!writable,className:type,placeholder:label});i.dataset.k=key;i.setAttribute('aria-label',label);i.maxLength=300;if(type==='area'){i.rows=2;i.style.minHeight='0'}
     if(type==='check')i.type='checkbox';
-    if(kind(name)==='day'&&key==='time')i.type='time';
+    if(kind(name)==='day'&&key==='time'){i.readOnly=true;i.placeholder='🕒 시간 선택';i.classList.add('glass');i.onclick=()=>openTimes(i);
+      i.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTimes(i)}}}
     if(type==='v'){i.type='number';i.step='any'}
     i.oninput=()=>{if(name==='budget')total()};
     i.onchange=async()=>{
@@ -265,6 +279,7 @@ function makeRow(name,id){
         const data=p?{map:p.map,lat:p.lat,lng:p.lng,addr:p.addr,...(p.name&&{name:p.name})}:{map:i.value,lat:null,lng:null};
         if(p)i.value=p.map;picked=id;return write(path,()=>db.doc(path).update(data));
       }
+      if(kind(name)==='day'&&key==='title'){row.dataset.place='';syncPlaces();return write(path,()=>db.doc(path).update({title:i.value,place:''}))}
       const val=type==='check'?i.checked:type==='v'?Number(i.value)||0:i.value;write(path,()=>db.doc(path).update({[key]:val}))};
     row.appendChild(i);
   });
@@ -274,6 +289,13 @@ function makeRow(name,id){
   del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
   const memo=row.querySelector('.memo');
   memo?row.insertBefore(del,memo):row.appendChild(del);
+  if(kind(name)==='day'){
+    const pick=el('button',{type:'button',className:'see pickfood',textContent:'🍜 맛집에서 고르기',disabled:!writable});
+    pick.onclick=()=>openFoods(pick,p=>{row.querySelector('[data-k=title]').value=p.name;row.dataset.place=p.id;syncPlaces();write(path,()=>db.doc(path).update({title:p.name,place:p.id}))});
+    const tomap=el('button',{type:'button',className:'see tomap',textContent:'📍 지도에서 보기',hidden:true});
+    tomap.onclick=()=>{picked=row.dataset.place;route=false;mapTab=null;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
+    const acts=el('div',{className:'acts'});acts.append(pick,tomap);row.appendChild(acts);
+  }
   if(name==='food'||name==='hotels'){
     const see=el('button',{type:'button',className:'see',textContent:'📍 지도에서 보기'});
     see.onclick=()=>{picked=id;route=false;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -287,6 +309,35 @@ function makeRow(name,id){
   return row;
 }
 
+// 유리 질감 팝업: 30분 간격 시간 고르기, 맛집 고르기
+let pop=null;
+function closePop(){if(pop)pop.remove();pop=null}
+function openPop(anchor,label,kids){
+  closePop();pop=el('div',{className:'glasspop'});pop.setAttribute('role','dialog');pop.setAttribute('aria-label',label);pop.append(...kids);document.body.appendChild(pop);
+  const r=anchor.getBoundingClientRect();
+  pop.style.left=Math.max(8,Math.min(r.left,document.documentElement.clientWidth-pop.offsetWidth-8))+scrollX+'px';
+  pop.style.top=r.bottom+6+scrollY+'px';
+}
+document.addEventListener('pointerdown',e=>{if(pop&&!pop.contains(e.target))closePop()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePop()});
+const popButton=(cls,text,click)=>{const b=el('button',{type:'button',className:cls,textContent:text});b.onclick=click;return b};
+function openTimes(input){
+  const set=t=>{input.value=t;input.dispatchEvent(new Event('change'));closePop();input.blur()};
+  const grid=el('div',{className:'slots'});
+  // 새벽은 뒤로 보내고 06:00부터 보여 줍니다.
+  for(let n=0;n<48;n++){const m=(360+n*30)%1440,t=String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+    const b=popButton('slot',t,()=>set(t));b.setAttribute('aria-pressed',t===input.value);grid.appendChild(b)}
+  openPop(input,'시간 고르기 (30분 간격)',[grid,popButton('slot wide','시간 비우기',()=>set(''))]);
+  const mark=grid.querySelector('[aria-pressed=true]')||[...grid.children].find(b=>b.textContent==='09:00');
+  grid.scrollTop=mark.offsetTop-grid.offsetTop-40;
+}
+function openFoods(anchor,pick){
+  const list=places.filter(p=>p.name);
+  const kids=list.map(p=>popButton('slot wide','🍜 '+p.name,()=>{closePop();pick(p)}));
+  if(!list.length)kids.push(el('p',{className:'sub',textContent:'맛집리스트에 먼저 가게를 추가해 주세요.'}));
+  openPop(anchor,'맛집 고르기',kids);
+}
+function syncPlaces(){document.querySelectorAll('.plan .row').forEach(r=>{const b=r.querySelector('.tomap');if(b)b.hidden=!places.some(p=>p.id===r.dataset.place)})}
 // 시간이 빠른 순, 시간을 안 적은 일정은 맨 아래.
 let focusNew=null;
 const timeKey=d=>(/^\d{1,2}:\d{2}/.test(d.time||'')?String(d.time).padStart(5,'0'):'99:99')+'_'+String(d.order||0).padStart(15,'0');
@@ -306,10 +357,8 @@ function watchList(name){
     docs.forEach((d,n)=>{
       let row=[...box.children].find(r=>r.dataset.id===d.id);
       if(!row){row=makeRow(name,d.id);box.insertBefore(row,box.children[n]||null)}
-      if(isDay)row.dataset.key=timeKey(d);
+      if(isDay){row.dataset.key=timeKey(d);row.dataset.place=d.place||''}
       row.querySelectorAll('input,textarea').forEach(i=>{
-        // 예전에 '점심'처럼 글자로 적은 시간은 글자 칸으로 보여 줍니다.
-        if(isDay&&i.dataset.k==='time')i.type=!d.time||/^([01]\d|2[0-3]):[0-5]\d$/.test(d.time)?'time':'text';
         if(i===document.activeElement&&i.type!=='checkbox')return;
         if(i.type==='checkbox')i.checked=!!d[i.dataset.k]; else i.value=d[i.dataset.k]??'';
       });
@@ -318,10 +367,10 @@ function watchList(name){
     if(isDay){
       const added=focusNew&&focusNew.n===name&&docs.find(x=>x.order===focusNew.order);
       if(added){focusNew=null;box.querySelector(`[data-id="${CSS.escape(added.id)}"] input`).focus()}
-      arrange(box);
+      arrange(box);syncPlaces();
     }
     if(name==='food'){
-      places=docs;
+      places=docs;syncPlaces();
       docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a.gopen`),u=String(d.map||'');
         const href=u.startsWith('https://')?u:d.name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' 도쿄'):'';
         a.hidden=!href;if(href)a.href=href});
