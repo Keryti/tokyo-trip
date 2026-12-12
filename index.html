@@ -30,6 +30,7 @@ header p{margin:6px 0 0;color:var(--sub)}
   <h1><input data-info="title" aria-label="제목" disabled></h1>
   <p><input data-info="subtitle" aria-label="부제" disabled></p>
 </header>
+<style>#food .row a{grid-column:1}#food .row .del{grid-column:2}</style>
 <style>button.act:is([data-add],#applyHotel){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
 button.act:is([data-add],#applyHotel):enabled:active,button.act:is([data-add],#applyHotel):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
 @media (hover:hover){button.act:is([data-add],#applyHotel):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
@@ -87,6 +88,10 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <p class="sub"><a href="https://flight.naver.com/">네이버 항공권 열기</a></p>
 
 </div><div class="col" style="grid-area:b">
+<h2>🍜 맛집리스트</h2>
+<div class="card cards"><div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div>
+<button class="act" data-add="food" disabled>+ 맛집 추가</button></div>
+
 <h2>🏨 숙소</h2>
 <div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
 <button class="act" id="base-hotels" data-base="hotels" hidden>기본 항목 불러오기</button>
@@ -174,7 +179,8 @@ const FIELDS={
   budget:[['name','항목',''],['v','금액','v']],
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['name','숙소 이름',''],['price','요금',''],['memo','메모',''],['url','링크 (https://…)','url']],
-  tips:[['text','주의사항','area']]
+  tips:[['text','주의사항','area']],
+  food:[['name','가게 이름',''],['rating','구글 평점',''],['memo','메모 (지역·메뉴·영업일)',''],['src','인스타·유튜브 링크 (https://…)','url'],['map','구글 지도 링크 (비우면 이름으로 검색)','url']]
 };
 const kind=n=>n.startsWith('day')?'day':n;
 function total(){let s=0;document.querySelectorAll('#budget .v').forEach(e=>s+=Number(e.value)||0);$('sum').textContent=Math.round(s*10)/10}
@@ -191,6 +197,7 @@ function makeRow(name,id){
     row.appendChild(i);
   });
   if(name==='hotels'){const a=el('a',{textContent:'링크 열기',hidden:true});a.target='_blank';a.rel='noopener';row.appendChild(a)}
+  if(name==='food')[['gmap','구글 지도 열기'],['src','영상·게시글 보기']].forEach(([c,t])=>{const a=el('a',{textContent:t,hidden:true,className:c});a.target='_blank';a.rel='noopener';row.appendChild(a)});
   const del=el('button',{className:'del',textContent:'삭제',disabled:!writable});
   del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
   const memo=row.querySelector('.memo');
@@ -213,6 +220,12 @@ function watchList(name){
       });
     });
     if(name==='budget')total();
+    if(name==='food')docs.forEach(d=>{
+      const row=box.querySelector(`[data-id="${CSS.escape(d.id)}"]`),safe=u=>String(u||'').startsWith('https://')?u:'';
+      const set=(c,u)=>{const a=row.querySelector('a.'+c);a.hidden=!u;if(u)a.href=u};
+      set('gmap',safe(d.map)||(d.name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' 도쿄'):''));
+      set('src',safe(d.src));
+    });
     if(name==='hotels')docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a`),u=String(d.url||'');a.hidden=!u.startsWith('https://');if(!a.hidden)a.href=u});
     const base=$('base-'+name);
     if(base)base.hidden=!(writable&&!docs.length&&!snap.metadata.fromCache);
@@ -221,7 +234,7 @@ function watchList(name){
 
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
   const n=b.dataset.add,base={order:Date.now()};
-  const data=kind(n)==='day'?{time:'',title:'',memo:''}:n==='budget'?{name:'',v:0}:n==='hotels'?{name:'',price:'',memo:'',url:''}:n==='tips'?{text:''}:{text:'',done:false};
+  const data=kind(n)==='day'?{time:'',title:'',memo:''}:n==='budget'?{name:'',v:0}:n==='food'?{name:'',rating:'',memo:'',src:'',map:''}:n==='hotels'?{name:'',price:'',memo:'',url:''}:n==='tips'?{text:''}:{text:'',done:false};
   write(n,()=>db.collection(n).add({...data,...base}));
 });
 
@@ -327,7 +340,7 @@ function start(){
     },fail);
     box.onchange=()=>{air();saveFlight(id)};
   });
-  ['day1','day2','day3','day4','budget','todo','hotels','tips'].forEach(watchList);
+  ['day1','day2','day3','day4','budget','todo','hotels','tips','food'].forEach(watchList);
 }
 
 if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).startsWith('여기')){
