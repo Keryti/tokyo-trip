@@ -30,10 +30,14 @@ header p{margin:6px 0 0;color:var(--sub)}
   <h1><input data-info="title" aria-label="제목" disabled></h1>
   <p><input data-info="subtitle" aria-label="부제" disabled></p>
 </header>
-<style>#food .row a{grid-column:1}#food .row .del{grid-column:2}</style>
-<style>button.act:is([data-add],#applyHotel){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
-button.act:is([data-add],#applyHotel):enabled:active,button.act:is([data-add],#applyHotel):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
-@media (hover:hover){button.act:is([data-add],#applyHotel):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
+<style>#food .row a{grid-column:1}#food .row .del{grid-column:2}
+#pins{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.pin{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px}
+.pin[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--bg)}
+#gmap{width:100%;height:340px;border:0;border-radius:12px;margin-top:10px}</style>
+<style>button.act:is([data-add],#applyHotel,#applyFood){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
+button.act:is([data-add],#applyHotel,#applyFood):enabled:active,button.act:is([data-add],#applyHotel,#applyFood):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
+@media (hover:hover){button.act:is([data-add],#applyHotel,#applyFood):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
 <style>.col{min-width:0}
 @media (min-width:960px){main{max-width:1320px;padding-left:32px;padding-right:32px}.cols{display:grid;gap:0 28px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a b" "a c"}}
 @media (min-width:1500px){main{max-width:2240px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}</style>
@@ -89,8 +93,10 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 
 </div><div class="col" style="grid-area:b">
 <h2>🍜 맛집리스트</h2>
-<div class="card cards"><div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div>
-<button class="act" data-add="food" disabled>+ 맛집 추가</button></div>
+<div class="card cards"><input id="foodLink" aria-label="구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
+<button class="act" id="applyFood" disabled>링크로 맛집 추가</button><p class="sub" id="foodMsg" role="status"></p>
+<div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div>
+<div id="pins"></div><iframe id="gmap" title="선택한 맛집의 구글 지도" loading="lazy" referrerpolicy="no-referrer-when-downgrade" hidden></iframe></div>
 
 <h2>🏨 숙소</h2>
 <div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
@@ -180,7 +186,7 @@ const FIELDS={
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['name','숙소 이름',''],['price','요금',''],['memo','메모',''],['url','링크 (https://…)','url']],
   tips:[['text','주의사항','area']],
-  food:[['name','가게 이름',''],['rating','구글 평점',''],['memo','메모 (지역·메뉴·영업일)',''],['src','인스타·유튜브 링크 (https://…)','url'],['map','구글 지도 링크 (비우면 이름으로 검색)','url']]
+  food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','구글 평점 (직접 입력)',''],['memo','메모 (지역·메뉴·영업일)','']]
 };
 const kind=n=>n.startsWith('day')?'day':n;
 function total(){let s=0;document.querySelectorAll('#budget .v').forEach(e=>s+=Number(e.value)||0);$('sum').textContent=Math.round(s*10)/10}
@@ -193,11 +199,17 @@ function makeRow(name,id){
     if(type==='check')i.type='checkbox';
     if(type==='v'){i.type='number';i.step='any'}
     i.oninput=()=>{if(name==='budget')total()};
-    i.onchange=()=>{const val=type==='check'?i.checked:type==='v'?Number(i.value)||0:i.value;write(path,()=>db.doc(path).update({[key]:val}))};
+    i.onchange=async()=>{
+      if(name==='food'&&key==='map'){
+        const p=await readPlace(i.value);
+        const data=p?{map:p.map,lat:p.lat,lng:p.lng,...(p.name&&{name:p.name})}:{map:i.value,lat:null,lng:null};
+        if(p)i.value=p.map;picked=id;return write(path,()=>db.doc(path).update(data));
+      }
+      const val=type==='check'?i.checked:type==='v'?Number(i.value)||0:i.value;write(path,()=>db.doc(path).update({[key]:val}))};
     row.appendChild(i);
   });
   if(name==='hotels'){const a=el('a',{textContent:'링크 열기',hidden:true});a.target='_blank';a.rel='noopener';row.appendChild(a)}
-  if(name==='food')[['gmap','구글 지도 열기'],['src','영상·게시글 보기']].forEach(([c,t])=>{const a=el('a',{textContent:t,hidden:true,className:c});a.target='_blank';a.rel='noopener';row.appendChild(a)});
+  if(name==='food'){const a=el('a',{textContent:'구글 지도 열기',hidden:true,className:'gopen'});a.target='_blank';a.rel='noopener';row.appendChild(a)}
   const del=el('button',{className:'del',textContent:'삭제',disabled:!writable});
   del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
   const memo=row.querySelector('.memo');
@@ -220,12 +232,13 @@ function watchList(name){
       });
     });
     if(name==='budget')total();
-    if(name==='food')docs.forEach(d=>{
-      const row=box.querySelector(`[data-id="${CSS.escape(d.id)}"]`),safe=u=>String(u||'').startsWith('https://')?u:'';
-      const set=(c,u)=>{const a=row.querySelector('a.'+c);a.hidden=!u;if(u)a.href=u};
-      set('gmap',safe(d.map)||(d.name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' 도쿄'):''));
-      set('src',safe(d.src));
-    });
+    if(name==='food'){
+      places=docs;
+      docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a.gopen`),u=String(d.map||'');
+        const href=u.startsWith('https://')?u:d.name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' 도쿄'):'';
+        a.hidden=!href;if(href)a.href=href});
+      drawMap();
+    }
     if(name==='hotels')docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a`),u=String(d.url||'');a.hidden=!u.startsWith('https://');if(!a.hidden)a.href=u});
     const base=$('base-'+name);
     if(base)base.hidden=!(writable&&!docs.length&&!snap.metadata.fromCache);
@@ -234,7 +247,7 @@ function watchList(name){
 
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
   const n=b.dataset.add,base={order:Date.now()};
-  const data=kind(n)==='day'?{time:'',title:'',memo:''}:n==='budget'?{name:'',v:0}:n==='food'?{name:'',rating:'',memo:'',src:'',map:''}:n==='hotels'?{name:'',price:'',memo:'',url:''}:n==='tips'?{text:''}:{text:'',done:false};
+  const data=kind(n)==='day'?{time:'',title:'',memo:''}:n==='budget'?{name:'',v:0}:n==='hotels'?{name:'',price:'',memo:'',url:''}:n==='tips'?{text:''}:{text:'',done:false};
   write(n,()=>db.collection(n).add({...data,...base}));
 });
 
@@ -395,6 +408,52 @@ $('applyHotel').onclick=()=>{
   $('hotelPaste').value='';$('hotelLink').value='';
   const miss=[!h.name&&'이름',!h.price&&'요금'].filter(Boolean);
   $('hotelMsg').textContent='숙소를 추가했어요. '+(miss.length?miss.join(', ')+'은 직접 적어 주세요.':'이름과 요금이 맞는지 확인해 주세요.');
+};
+function parseMap(link){
+  let u;try{u=new URL(link)}catch(e){return {}}
+  if(!/(^|\.)google\.(com|co\.kr|co\.jp)$/.test(u.hostname))return {};
+  const r={},dec=s=>{try{return decodeURIComponent(s.replace(/\+/g,' '))}catch(e){return s}};
+  const place=u.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/);
+  let q=u.searchParams.get('q')||u.searchParams.get('query')||'';
+  const isPos=s=>/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(s);
+  if(place&&!isPos(dec(place[1])))r.name=dec(place[1]);
+  else if(q&&!isPos(q)){const p=q.split(',').map(s=>s.trim()).filter(Boolean);r.name=/^(〒|\d)/.test(p[0])?p[p.length-1]:p[0]}
+  const m=u.href.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||u.href.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||(isPos(q)?q.match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/):null);
+  if(m){r.lat=+m[1];r.lng=+m[2]}
+  return r;
+}
+// 붙여 넣은 글에서 링크를 찾고, 가게 이름과 위치를 알아냅니다.
+async function readPlace(text){
+  const url=(String(text).match(/https:\/\/\S+/)||[''])[0];
+  if(!url)return null;
+  let full=url,failed=false;
+  if(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps)\//.test(url)){
+    try{const res=await fetch('/.netlify/functions/expand?u='+encodeURIComponent(url));const d=await res.json();if(!d.url)throw 0;full=d.url}catch(e){failed=true}
+  }
+  const p=parseMap(full);
+  // 공유 글에 가게 이름이 같이 있으면 링크에 이름이 없을 때 씁니다.
+  if(!p.name){const before=String(text).split(url)[0].trim().split('\n')[0];if(before&&before.length<=80)p.name=before}
+  return {map:url,name:p.name||'',lat:p.lat??null,lng:p.lng??null,failed};
+}
+let picked=null,places=[];
+const mapQuery=d=>d.lat!=null&&d.lng!=null?d.lat+','+d.lng:d.name?d.name+' 도쿄':'';
+function drawMap(){
+  const list=places.filter(mapQuery),box=$('pins'),frame=$('gmap');
+  const cur=list.find(d=>d.id===picked)||list[0];
+  frame.hidden=!cur;
+  box.replaceChildren(...list.map(d=>{const b=el('button',{type:'button',className:'pin',textContent:'📍 '+(d.name||'이름 없는 가게')});b.setAttribute('aria-pressed',d===cur);b.onclick=()=>{picked=d.id;drawMap()};return b}));
+  if(!cur)return;
+  const src='https://maps.google.com/maps?q='+encodeURIComponent(mapQuery(cur))+'&z=16&hl=ko&output=embed';
+  if(frame.getAttribute('src')!==src)frame.src=src;
+}
+$('applyFood').onclick=async()=>{
+  const b=$('applyFood');b.disabled=true;$('foodMsg').textContent='링크를 확인하고 있어요…';
+  const p=await readPlace($('foodLink').value);b.disabled=false;
+  if(!p||!/google\.|goo\.gl/.test(p.map)){$('foodMsg').textContent='구글 지도 링크를 붙여 넣어 주세요.';return}
+  const {failed,...data}=p,ref=db.collection('food');
+  write('food',()=>ref.add({...data,rating:'',memo:'',order:Date.now()}).then(r=>{if(r&&r.id){picked=r.id;drawMap()}}));
+  $('foodLink').value='';
+  $('foodMsg').textContent=p.name?p.name+'을(를) 추가했어요.':'추가했지만 가게 이름을 읽지 못했어요. 이름을 직접 적어 주세요.';
 };
 </script>
 </main>
