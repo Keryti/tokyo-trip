@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>도쿄 3박 4일 여행 노트</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d2430;--sub:#626b7a;--line:#e2dfd6;--ai:#1f3a68;--red:#c73e3a;--tint:#eef1f7}
+@media (prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1b212b;--ink:#eceef2;--sub:#a0a9b8;--line:#2e3644;--ai:#9db8ea;--red:#f0807a;--tint:#232c3b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all}
+main{max-width:720px;margin:0 auto;padding:20px 16px 56px}
+h2{font-size:1.15rem;margin:36px 0 12px;color:var(--ai)}
+a{color:var(--ai)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.sub{color:var(--sub);font-size:.88rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{border-bottom:3px solid var(--red);padding:12px 0 18px}
+header h1{margin:0;font-size:2rem;line-height:1.25}
+header p{margin:6px 0 0;color:var(--sub)}
+</style>
+<header>
+  <h1><input data-info="title" aria-label="제목" disabled></h1>
+  <p><input data-info="subtitle" aria-label="부제" disabled></p>
+</header>
+<style>header input{background:transparent;border-color:transparent;padding:2px 0;font-weight:inherit}header input:enabled:hover,header input:focus{border-color:var(--line)}</style>
+
+
+<style>
+.bar{position:sticky;top:8px;z-index:2;border:1px solid var(--line);margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--tint);font-size:.9rem}
+input,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 9px;width:100%;min-width:0}
+input:disabled,textarea:disabled{opacity:.75}
+textarea{resize:vertical;min-height:76px}
+button.act{font:inherit;cursor:pointer;border:1px dashed var(--ai);background:none;color:var(--ai);border-radius:10px;padding:9px;width:100%;margin-top:8px}
+button.del{font:inherit;font-size:.82rem;cursor:pointer;border:0;background:none;color:var(--sub);white-space:nowrap;padding:6px 2px}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.plan .row{display:grid;grid-template-columns:90px 1fr auto;align-items:start}
+.plan .row .memo{grid-column:2/4}
+.empty{display:none;color:var(--sub);text-align:center;padding:14px 0}
+.items:empty+.empty{display:block}
+.row .v{width:76px;flex:none;text-align:right}
+.row input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--red)}
+.row input[type=checkbox]:checked+input{text-decoration:line-through;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.tabs button{font:inherit;font-size:.9rem;padding:8px 0;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--ai);color:var(--bg);border-color:var(--ai);font-weight:700}
+label.f{display:block;font-weight:700;margin-bottom:6px}
+</style>
+<div style="margin-top:14px;text-align:right"><span class="sub" id="who"></span> <button class="act" id="auth" style="width:auto;padding:6px 14px">Google로 로그인</button></div>
+<div class="bar" id="status" role="status">불러오는 중…</div>
+
+<h2>🗓️ 일정</h2>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="days"></div>
+
+<style>.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid label{font-size:.8rem;color:var(--sub)}.grid .wide{grid-column:1/3}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cards .row{display:grid;grid-template-columns:1fr auto;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.cards .row input{grid-column:1/3}.cards .row .del{grid-column:2}.cards .row a{font-size:.88rem;align-self:center}</style>
+<style>.ticket{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.ticket .air{grid-column:1/4;display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--ai)}.ticket .air span:last-child{color:var(--red);white-space:nowrap}
+.ticket b{display:block;font-size:1.9rem;line-height:1.2;font-variant-numeric:tabular-nums}.ticket small{color:var(--sub)}
+.ticket .to{text-align:right}.ticket .mid{text-align:center;color:var(--sub);font-size:.8rem;border-bottom:2px dashed var(--line);padding-bottom:4px}
+.edit{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.edit summary{font-weight:400;font-size:.88rem;color:var(--ai)}.edit .grid{margin-top:8px}</style>
+<h2>✈️ 항공편</h2>
+<div class="card"><label class="f">가는 편 (12/28)</label><div class="ticket" id="tk-out"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-out"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
+<div class="card"><label class="f">오는 편 (12/31)</label><div class="ticket" id="tk-back"></div><details class="edit"><summary>수정</summary><div class="grid" data-doc="flight-back"><label class="">항공사<input data-k="airline" disabled></label><label class="">출발 공항<input data-k="from" disabled></label><label class="">출발 시간<input data-k="dep" disabled></label><label class="">도착 공항<input data-k="to" disabled></label><label class="">도착 시간<input data-k="arr" disabled></label><label class="">1인 요금(원)<input data-k="price" disabled></label><label class="wide">메모<input data-k="note" disabled></label></div></details></div>
+<p class="sub">2명 항공료 합계: <b id="air">0</b>원</p>
+<style>.pick{display:block;width:100%;text-align:left;font:inherit;font-size:.92rem;cursor:pointer;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:6px}.pick:disabled{cursor:default;opacity:.7}.file{display:block;margin-top:6px}summary{cursor:pointer;font-weight:700}</style>
+<details class="card" open><summary>네이버에서 복사해 붙여 넣기</summary>
+<textarea id="paste" aria-label="항공편 글자" rows="4" placeholder="인천ICN도쿄NRT&#10;12.28.(월) 08:35~11:05직항02시간 30분" style="margin-top:8px"></textarea>
+<button class="act" id="applyPaste" data-apply>붙여 넣은 항공편 적용</button><p class="sub" id="pasteMsg" role="status"></p></details>
+<p class="sub"><a href="https://flight.naver.com/">네이버 항공권 열기</a></p>
+
+<h2>🏨 숙소</h2>
+<div class="card cards"><div class="items" id="hotels"></div><div class="empty">숙소 후보가 없어요</div>
+<button class="act" id="base-hotels" data-base="hotels" hidden>기본 항목 불러오기</button>
+<button class="act" data-add="hotels" disabled>+ 숙소 추가</button></div>
+
+<h2>💰 1인 예산 (만 원)</h2>
+<div class="card"><div class="items" id="budget"></div><div class="empty">항목이 없어요</div>
+<button class="act" id="base-budget" data-base="budget" hidden>기본 항목 불러오기</button>
+<button class="act" data-add="budget" disabled>+ 항목 추가</button>
+<p style="text-align:right;font-weight:700;color:var(--red);margin:10px 0 0">합계 약 <span id="sum">0</span>만 원</p></div>
+
+<h2>✅ 준비 체크리스트</h2>
+<div class="card"><div class="items" id="todo"></div><div class="empty">항목이 없어요</div>
+<button class="act" id="base-todo" data-base="todo" hidden>기본 항목 불러오기</button>
+<button class="act" data-add="todo" disabled>+ 할 일 추가</button></div>
+
+<h2>📝 자유 메모</h2>
+<div class="card"><textarea data-info="note" aria-label="자유 메모" placeholder="가고 싶은 곳, 먹고 싶은 것 등" disabled></textarea></div>
+
+<h2>⚠️ 연말 주의</h2>
+<div class="card"><div class="items" id="tips"></div><div class="empty">항목이 없어요</div>
+<button class="act" id="base-tips" data-base="tips" hidden>기본 항목 불러오기</button>
+<button class="act" data-add="tips" disabled>+ 주의사항 추가</button></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const DAYS=['12/28 월','12/29 화','12/30 수','12/31 목'];
+let db=null,writable=false;
+const status=t=>$('status').textContent=t;
+const fail=e=>status(e&&e.code==='permission-denied'?'이 계정은 권한이 없어요. 허용한 이메일로 로그인해 주세요.':'저장하거나 불러오지 못했어요 ('+((e&&e.code)||'알 수 없음')+').');
+const queue={};
+const write=(key,fn)=>queue[key]=(queue[key]||Promise.resolve()).then(fn).then(()=>status('저장됐어요. 친구 화면에도 바로 반영돼요.')).catch(fail);
+function lock(){document.querySelectorAll('input,textarea:not(#paste),button.act:not([data-apply]),button.del').forEach(e=>e.disabled=!writable)}
+function el(tag,props){return Object.assign(document.createElement(tag),props)}
+
+DAYS.forEach((d,i)=>{
+  const b=el('button',{textContent:d});b.setAttribute('role','tab');b.onclick=()=>show(i);$('tabs').appendChild(b);
+  const c=el('div',{className:'card plan',id:'p'+i});
+  c.innerHTML=`<div class="items" id="day${i+1}"></div><div class="empty">아직 정해진 일정이 없어요</div><button class="act" data-add="day${i+1}" disabled>+ 일정 추가</button>`;
+  $('days').appendChild(c);
+});
+function show(i){DAYS.forEach((_,j)=>{$('p'+j).hidden=i!==j;$('tabs').children[j].setAttribute('aria-selected',i===j)})}
+show(0);
+
+const INFO={title:'도쿄 맛집·힐링 여행',subtitle:'12월 28일(월) ~ 31일(목) · 2명 · 우에노 숙박'};
+const FLIGHT={
+  'flight-out':{airline:'제주항공',from:'ICN',dep:'08:35',to:'NRT',arr:'11:05',price:'170722',note:'예약 전 · 네이버 2인 검색 기준'},
+  'flight-back':{airline:'제주항공',from:'NRT',dep:'19:50',to:'ICN',arr:'22:50',price:'280554',note:'후보 · Google 조회 2인 561,107원'}
+};
+const AIRLINES=['제주항공','이스타항공','진에어','에어부산','에어서울','에어프레미아','트리니티항공','티웨이항공','대한항공','아시아나항공','전일본공수','일본항공','피치항공','ZIPAIR','파라타항공'];
+function parseFlight(t){
+  const times=t.match(/(?<!\d)([01]?\d|2[0-3]):[0-5]\d(?!\d)/g)||[];
+  const ports=t.match(/(ICN|GMP|NRT|HND|PUS)/g)||[];
+  const found=AIRLINES.map(a=>[t.indexOf(a),a]).filter(x=>x[0]>=0).sort((a,b)=>a[0]-b[0]);
+  const one=[...t.matchAll(/편도\s*([\d,]+)\s*원/g)].map(m=>m[1]);
+  const any=[...t.matchAll(/([\d,]+)\s*원/g)].map(m=>m[1]).filter(v=>Number(v.replace(/,/g,''))>=10000);
+  const price=(one.length?one:any).pop();
+  const r={};
+  if(found.length)r.airline=found[0][1];
+  if(times.length>=2){r.dep=times[0];r.arr=times[1]}
+  if(ports.length>=2){r.from=ports[0];r.to=ports[1]}
+  if(price)r.price=price.replace(/,/g,'');
+  return r;
+}
+const BASE={
+  budget:[['왕복 항공권',45],['숙소 3박',42],['식비',28],['교통',7],['입장료·온천',13]].map(([name,v])=>({name,v})),
+  todo:['항공권 결제 (영문 이름, 수하물 확인)','숙소 예약 (무료 취소 확인)','여권 유효기간 확인','Visit Japan Web 등록','엔화 현금과 카드 준비','eSIM 또는 로밍 준비'].map(text=>({text,done:false})),
+  hotels:[
+    {name:'도미 인 우에노 오카치마치',price:'1박 약 28.4만 원 (2인, 12/12 조회)',memo:'평점 4.1 · 대욕장',url:'https://www.google.com/travel/search?q=Dormy%20inn%20Ueno&hl=ko&curr=KRW'},
+    {name:'MONday Premium 우에노',price:'1박 약 26.5만 원부터 (2인, 12/12 조회)',memo:'평점 4.5 · 가성비형',url:'https://www.google.com/travel/search?q=hotel%20MONday%20Premium%20Ueno%20Okachimachi&hl=ko&curr=KRW'}],
+  tips:['연말에 쉬는 식당과 시설이 많으니 방문 전에 확인','은행은 12/31부터 휴무. 현금은 미리 준비','면세품은 소비세를 먼저 내고 출국 때 환급. 부칠 짐이면 체크인 전 세관 확인','온천은 문신이 있으면 입장이 제한될 수 있음'].map(text=>({text}))
+};
+const FIELDS={
+  day:[['time','시간',''],['title','장소·할 일',''],['memo','메모','memo']],
+  budget:[['name','항목',''],['v','금액','v']],
+  todo:[['done','완료','check'],['text','할 일','']],
+  hotels:[['name','숙소 이름',''],['price','요금',''],['memo','메모',''],['url','링크 (https://…)','url']],
+  tips:[['text','주의사항','area']]
+};
+const kind=n=>n.startsWith('day')?'day':n;
+function total(){let s=0;document.querySelectorAll('#budget .v').forEach(e=>s+=Number(e.value)||0);$('sum').textContent=Math.round(s*10)/10}
+
+function makeRow(name,id){
+  const row=el('div',{className:'row'});row.dataset.id=id;
+  const path=name+'/'+id;
+  FIELDS[kind(name)].forEach(([key,label,type])=>{
+    const i=el(type==='area'?'textarea':'input',{disabled:!writable,className:type,placeholder:label});i.dataset.k=key;i.setAttribute('aria-label',label);i.maxLength=300;if(type==='area'){i.rows=2;i.style.minHeight='0'}
+    if(type==='check')i.type='checkbox';
+    if(type==='v'){i.type='number';i.step='any'}
+    i.oninput=()=>{if(name==='budget')total()};
+    i.onchange=()=>{const val=type==='check'?i.checked:type==='v'?Number(i.value)||0:i.value;write(path,()=>db.doc(path).update({[key]:val}))};
+    row.appendChild(i);
+  });
+  if(name==='hotels'){const a=el('a',{textContent:'링크 열기',hidden:true});a.target='_blank';a.rel='noopener';row.appendChild(a)}
+  const del=el('button',{className:'del',textContent:'삭제',disabled:!writable});
+  del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
+  const memo=row.querySelector('.memo');
+  memo?row.insertBefore(del,memo):row.appendChild(del);
+  return row;
+}
+
+function watchList(name){
+  const box=$(name);
+  db.collection(name).onSnapshot(snap=>{
+    const docs=snap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.order||0)-(b.order||0));
+    const ids=new Set(docs.map(d=>d.id));
+    [...box.children].forEach(r=>{if(!ids.has(r.dataset.id))r.remove()});
+    docs.forEach((d,n)=>{
+      let row=[...box.children].find(r=>r.dataset.id===d.id);
+      if(!row){row=makeRow(name,d.id);box.insertBefore(row,box.children[n]||null)}
+      row.querySelectorAll('input,textarea').forEach(i=>{
+        if(i===document.activeElement&&i.type!=='checkbox')return;
+        if(i.type==='checkbox')i.checked=!!d[i.dataset.k]; else i.value=d[i.dataset.k]??'';
+      });
+    });
+    if(name==='budget')total();
+    if(name==='hotels')docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a`),u=String(d.url||'');a.hidden=!u.startsWith('https://');if(!a.hidden)a.href=u});
+    const base=$('base-'+name);
+    if(base)base.hidden=!(writable&&!docs.length&&!snap.metadata.fromCache);
+  },fail);
+}
+
+document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+  const n=b.dataset.add,base={order:Date.now()};
+  const data=kind(n)==='day'?{time:'',title:'',memo:''}:n==='budget'?{name:'',v:0}:n==='hotels'?{name:'',price:'',memo:'',url:''}:n==='tips'?{text:''}:{text:'',done:false};
+  write(n,()=>db.collection(n).add({...data,...base}));
+});
+
+const num=v=>Number(String(v).replace(/[^\d]/g,''))||0;
+const PORT={ICN:'인천',GMP:'김포',NRT:'나리타',HND:'하네다',PUS:'부산'};
+function ticket(side){
+  const v={};document.querySelectorAll(`[data-doc="flight-${side}"] input`).forEach(i=>v[i.dataset.k]=i.value.trim());
+  const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?m[1]*60+ +m[2]:null};
+  const a=mins(v.dep),b=mins(v.arr),d=a===null||b===null?null:(b-a+1440)%1440;
+  const end=(time,code,cls)=>{const e=el('div',{className:cls});e.append(el('b',{textContent:time||'--:--'}),el('small',{textContent:(PORT[code]||'')+' '+(code||'')}));return e};
+  const top=el('div',{className:'air'});
+  top.append(el('span',{textContent:v.airline||'항공사 미입력'}),el('span',{textContent:num(v.price)?'1인 '+num(v.price).toLocaleString('ko-KR')+'원':'요금 미입력'}));
+  $('tk-'+side).replaceChildren(top,end(v.dep,v.from,'from'),el('div',{className:'mid',textContent:d===null?'→':Math.floor(d/60)+'시간 '+(d%60)+'분 →'}),end(v.arr,v.to,'to'));
+}
+function air(){ticket('out');ticket('back');let t=0;document.querySelectorAll('[data-doc] [data-k="price"]').forEach(i=>t+=num(i.value));$('air').textContent=(t*2).toLocaleString('ko-KR')}
+function saveFlight(id){
+  const path='info/'+id,data={};
+  document.querySelectorAll(`[data-doc="${id}"] input`).forEach(i=>data[i.dataset.k]=i.value);
+  write(path,()=>db.doc(path).set(data));
+}
+function parseSegments(t){
+  const re=/(ICN|GMP|NRT|HND)[^A-Z]*?(ICN|GMP|NRT|HND)[\s\S]*?(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/g;
+  const list=[...t.matchAll(re)].map(m=>({from:m[1],to:m[2],dep:m[3].padStart(5,'0'),arr:m[4].padStart(5,'0')}));
+  const extra=parseFlight(t);
+  if(!list.length)return extra.dep&&extra.from?[extra]:[];
+  if(list.length===1){if(extra.airline)list[0].airline=extra.airline;if(extra.price)list[0].price=extra.price}
+  return list;
+}
+$('applyPaste').onclick=()=>{
+  const list=parseSegments($('paste').value);
+  if(!list.length){$('pasteMsg').textContent='공항 코드(ICN, NRT)와 시간(08:35~11:05)을 찾지 못했어요. 두 줄을 모두 복사해 주세요.';return}
+  const done=[],missing=[];
+  list.forEach(r=>{
+    const known=QUICK.find(q=>q.from===r.from&&q.to===r.to&&q.dep===r.dep&&q.arr===r.arr&&(!r.airline||q.airline===r.airline));
+    const side=sideOf(r),name=side==='out'?'가는 편':'오는 편';
+    const f={airline:r.airline||(known?known.airline:''),from:r.from,dep:r.dep,to:r.to,arr:r.arr,price:r.price||(known?known.price:''),
+      note:known&&!r.price?'항공사·요금은 12/12 조회 값과 시간이 같은 편 기준':'붙여 넣기로 적용'};
+    const id='flight-'+side,box=document.querySelector(`[data-doc="${id}"]`);
+    box.querySelectorAll('input').forEach(i=>i.value=String(f[i.dataset.k]??''));
+    air();if(db&&writable)saveFlight(id);
+    done.push(name+' '+f.dep+'~'+f.arr);
+    if(!f.airline||!f.price)missing.push(name);
+  });
+  $('paste').value='';
+  $('pasteMsg').textContent=done.join(', ')+' 적용했어요.'+(missing.length?' '+missing.join(', ')+'의 항공사와 요금은 위 칸에 직접 적어 주세요.':' 항공사와 요금을 확인해 주세요.')+(writable?'':' (로그인해야 저장돼요)');
+};
+
+const QUICK=[
+  ['제주항공','ICN','08:35','NRT','11:05',170722,''],
+  ['에어프레미아','ICN','08:45','NRT','11:20',173787,''],
+  ['제주항공','ICN','07:15','NRT','09:40',179000,'하나카드'],
+  ['제주항공','ICN','08:25','NRT','10:50',179000,'하나카드'],
+  ['에어서울','ICN','09:20','NRT','11:50',182500,'KB국민카드'],
+  ['제주항공','NRT','19:50','ICN','22:50',280554,'Google'],
+  ['에어서울','NRT','20:00','ICN','22:30',281884,'Google'],
+  ['이스타항공','NRT','20:00','ICN','22:40',285072,'Google'],
+  ['진에어','NRT','20:25','ICN','23:05',291800,'Google']
+].map(([airline,from,dep,to,arr,price,note])=>({airline,from,dep,to,arr,price:String(price),note}));
+const sideOf=f=>/NRT|HND/.test(f.from)?'back':'out';
+function applyFlight(f,side){
+  if(!writable)return;
+  const id='flight-'+side,box=document.querySelector(`[data-doc="${id}"]`);
+  box.querySelectorAll('input').forEach(i=>i.value=String(f[i.dataset.k]??''));
+  air();saveFlight(id);
+  $('pasteMsg').textContent=(side==='out'?'가는 편':'오는 편')+'에 '+f.airline+' '+f.dep+' 편을 적용했어요.';
+}
+function flightButton(f){
+  const side=sideOf(f);
+  const b=el('button',{className:'pick',disabled:!writable,textContent:`${side==='out'?'가는 편':'오는 편'} · ${f.airline} ${f.dep} ${f.from} → ${f.arr} ${f.to} · ${num(f.price)?num(f.price).toLocaleString('ko-KR')+'원':'요금 미확인'}${f.note?' ('+f.note+')':''}`});
+  b.onclick=()=>applyFlight(f,side);
+  return b;
+}
+
+document.querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{
+  const n=b.dataset.base;b.hidden=true;
+  BASE[n].forEach((d,i)=>write(n+'/base'+i,()=>db.doc(n+'/base'+i).set({...d,order:i+1})));
+});
+
+Object.keys(FLIGHT).forEach(id=>{document.querySelectorAll(`[data-doc="${id}"] input`).forEach(i=>i.value=FLIGHT[id][i.dataset.k]??'')});
+air();
+
+let started=false;
+function start(){
+  started=true;writable=true;
+  document.querySelectorAll('input,textarea,button.act').forEach(e=>e.disabled=false);
+  document.querySelectorAll('[data-info]').forEach(t=>{
+    const path='info/'+t.dataset.info;
+    let loaded=false;
+    db.doc(path).onSnapshot(s=>{
+      if(t!==document.activeElement)t.value=s.exists?s.data().text||'':(INFO[t.dataset.info]||'');
+      if(!loaded&&(s.exists||!s.metadata.fromCache)){loaded=true;t.disabled=!writable}
+    },fail);
+    t.onchange=()=>write(path,()=>db.doc(path).set({text:t.value}));
+  });
+  Object.keys(FLIGHT).forEach(id=>{
+    const box=document.querySelector(`[data-doc="${id}"]`),path='info/'+id;
+    let loaded=false;
+    db.doc(path).onSnapshot(s=>{
+      const d=s.exists?s.data():FLIGHT[id];
+      box.querySelectorAll('input').forEach(i=>{if(i!==document.activeElement)i.value=d[i.dataset.k]??''});
+      if(!loaded&&(s.exists||!s.metadata.fromCache)){loaded=true;box.querySelectorAll('input').forEach(i=>i.disabled=!writable);}
+      air();
+    },fail);
+    box.onchange=()=>{air();saveFlight(id)};
+  });
+  ['day1','day2','day3','day4','budget','todo','hotels','tips'].forEach(watchList);
+}
+
+if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).startsWith('여기')){
+  status('아직 설정 전이에요. 설정방법 파일을 보고 config.js를 채워 주세요.');$('auth').disabled=true;
+}else{
+  firebase.initializeApp(FIREBASE_CONFIG);
+  const auth=firebase.auth();
+  status('로그인하면 일정을 보고 고칠 수 있어요.');
+  $('auth').onclick=()=>auth.currentUser?auth.signOut().then(()=>location.reload()):auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>status('로그인하지 못했어요 ('+e.code+'). 카카오톡 안에서 열었다면 Chrome이나 Safari로 열어 주세요.'));
+  auth.onAuthStateChanged(u=>{
+    $('auth').textContent=u?'로그아웃':'Google로 로그인';$('who').textContent=u?u.email:'';$('auth').disabled=false;
+    if(u&&!started){db=firebase.firestore();status('입력하고 다른 곳을 누르면 저장돼요.');start()}
+  });
+}
+</script>
+</main>
+</body>
+</html>
