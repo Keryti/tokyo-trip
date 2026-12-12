@@ -149,7 +149,11 @@ main{max-width:720px}
 :is(#food,#hotels) .acts .del{margin-left:auto}
 .see{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 11px}
 .see[hidden]{display:none}
-#hotelPins{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#hotelPins{margin-bottom:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.segbtn{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px}
+.segbtn[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
 .p-memo{display:flex;flex-direction:column}.p-memo>.card{flex:1;display:flex}.p-memo textarea{flex:1;min-height:180px}
 @media (min-width:760px){main{max-width:1100px;padding-left:24px;padding-right:24px}
 .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -503,7 +507,7 @@ async function readPlace(text){
   if(!p.name){const before=String(text).split(url)[0].trim().split('\n')[0];if(before&&before.length<=80)p.name=before}
   return {map:url,name:p.name||'',addr:p.addr||'',lat:p.lat??null,lng:p.lng??null,failed};
 }
-let picked=null,places=[],hotels=[],route=false,baseId=null;
+let picked=null,places=[],hotels=[],route=false,baseId=null,mapTab=null,shownId=null;
 const mapQuery=d=>d.lat!=null&&d.lng!=null?d.lat+','+d.lng:d.name?d.name+' '+(d.addr||'도쿄'):'';
 // 지도 하나에 숙소와 맛집을 함께 보여 줍니다. route 이면 숙소에서 맛집까지 가는 길.
 function drawMap(){
@@ -515,7 +519,15 @@ function drawMap(){
   frame.hidden=!cur;
   document.querySelectorAll('#food .row,#hotels .row').forEach(r=>r.classList.toggle('on',!!cur&&(r.dataset.id===cur.id||(way&&r.dataset.id===base.id))));
   document.querySelectorAll('#food .way').forEach(b=>b.hidden=!base);
-  $('hotelPins').replaceChildren(...hs.map(d=>{const b=el('button',{type:'button',className:'pin',textContent:'🏨 '+(d.name||'숙소')});b.setAttribute('aria-pressed',d===cur||(way&&d===base));b.onclick=()=>{picked=d.id;route=false;drawMap()};return b}));
+  // 지도 위 '숙소 / 맛집' 버튼과 등록한 곳 목록. 다른 곳이 선택되면 그 종류의 목록을 보여 줍니다.
+  if((cur&&cur.id)!==shownId){shownId=cur&&cur.id;mapTab=null}
+  const tab=mapTab||(isStay?'hotels':'food'),list=tab==='hotels'?hs:fs,icon=tab==='hotels'?'🏨 ':'🍜 ';
+  const btn=(cls,text,on,click)=>{const x=el('button',{type:'button',className:cls,textContent:text});x.setAttribute('aria-pressed',on);x.onclick=click;return x};
+  const seg=el('div',{className:'seg'}),chips=el('div',{className:'chips'});
+  [['hotels','🏨 숙소',hs.length],['food','🍜 맛집',fs.length]].forEach(([k,t,n])=>seg.appendChild(btn('segbtn',t+' '+n,k===tab,()=>{mapTab=k;drawMap()})));
+  chips.replaceChildren(...list.map(d=>btn('pin',icon+(d.name||'이름 없음'),d===cur||(way&&d===base),()=>{picked=d.id;route=false;mapTab=tab;shownId=d.id;drawMap()})));
+  if(!list.length)chips.appendChild(el('span',{className:'sub',textContent:tab==='hotels'?'등록한 숙소가 없어요':'등록한 맛집이 없어요'}));
+  $('hotelPins').replaceChildren(seg,chips);
   if(!cur)return;
   const e=encodeURIComponent,src='https://maps.google.com/maps?'+(way?'saddr='+e(mapQuery(base))+'&daddr='+e(mapQuery(cur))+'&dirflg=r':'q='+e(mapQuery(cur))+'&z=16')+'&hl=ko&output=embed';
   if(frame.getAttribute('src')!==src)frame.src=src;
