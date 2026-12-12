@@ -30,8 +30,9 @@ header p{margin:6px 0 0;color:var(--sub)}
   <h1><input data-info="title" aria-label="제목" disabled></h1>
   <p><input data-info="subtitle" aria-label="부제" disabled></p>
 </header>
-<style>.roll{display:inline-flex;overflow:hidden;height:1.6em;line-height:1.6em;vertical-align:top}
-.roll i{display:block;font-style:normal;white-space:pre;text-shadow:0 1.6em currentColor}</style>
+<style>button.act[data-add]{background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
+button.act[data-add]:enabled:active,button.act[data-add]:enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
+@media (hover:hover){button.act[data-add]:enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
 <style>.col{min-width:0}
 @media (min-width:960px){main{max-width:1320px;padding-left:32px;padding-right:32px}.cols{display:grid;gap:0 28px;align-items:start;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto 1fr;grid-template-areas:"a b" "a c"}}
 @media (min-width:1500px){main{max-width:2240px}.cols{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"a b c"}}</style>
@@ -337,19 +338,6 @@ if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).sta
     if(u&&!started){db=firebase.firestore();status('입력하고 다른 곳을 누르면 저장돼요.');start()}
   });
 }
-
-document.querySelectorAll('button[data-add]').forEach(b=>{
-  const text=b.textContent,box=el('span',{className:'roll'});
-  b.setAttribute('aria-label',text);box.setAttribute('aria-hidden','true');
-  [...text].forEach(c=>box.appendChild(el('i',{textContent:c})));
-  b.replaceChildren(box);
-  const roll=()=>{
-    if(b.disabled||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    [...box.children].forEach((c,n)=>{c.getAnimations().forEach(a=>a.cancel());c.animate([{transform:'translateY(0)'},{transform:'translateY(-1.6em)'}],{duration:350,delay:n*35,easing:'cubic-bezier(.6,0,.2,1)'})});
-  };
-  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')roll()});
-  b.addEventListener('click',roll);
-});
 </script>
 </main>
 </body>
