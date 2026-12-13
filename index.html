@@ -217,6 +217,11 @@ main{max-width:720px}
 .flag small{display:block;font-weight:400;font-size:.72rem;color:var(--sub)}
 .flag.flip{flex-direction:row-reverse;padding:0 0 0 6px;text-align:right}
 </style>
+<style>
+.plan .items .row textarea.memo{box-sizing:border-box;width:100%;height:4.3em;line-height:1.5;resize:none;overflow:hidden}
+.plan .items .row textarea.memo:focus{overflow:auto}
+.see.memomore[hidden]{display:none}
+</style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -238,7 +243,7 @@ DAYS.forEach((d,i)=>{
   c.innerHTML=`<h3 class="dayname">${d}</h3><div class="items" id="day${i+1}"></div><div class="empty">아직 정해진 일정이 없어요</div><button class="act" data-add="day${i+1}" disabled>+ 일정 추가</button>`;
   $('days').appendChild(c);
 });
-function show(i){curDay=i;setTimeout(drawTimeline);DAYS.forEach((_,j)=>{$('p'+j).hidden=i!==j;$('tabs').children[j].setAttribute('aria-selected',i===j)})}
+function show(i){curDay=i;setTimeout(drawTimeline);setTimeout(fitMemos);DAYS.forEach((_,j)=>{$('p'+j).hidden=i!==j;$('tabs').children[j].setAttribute('aria-selected',i===j)})}
 show(0);
 
 const INFO={title:'도쿄 맛집·힐링 여행',subtitle:'12월 28일(월) ~ 31일(목) · 2명 · 우에노 숙박'};
@@ -270,7 +275,7 @@ const BASE={
   tips:['연말에 쉬는 식당과 시설이 많으니 방문 전에 확인','은행은 12/31부터 휴무. 현금은 미리 준비','면세품은 소비세를 먼저 내고 출국 때 환급. 부칠 짐이면 체크인 전 세관 확인','온천은 문신이 있으면 입장이 제한될 수 있음'].map(text=>({text}))
 };
 const FIELDS={
-  day:[['time','시작',''],['end','끝',''],['title','무엇을 하나요? (예: 아사쿠사 구경)',''],['memo','메모','memo']],
+  day:[['time','시작',''],['end','끝',''],['title','무엇을 하나요? (예: 아사쿠사 구경)',''],['memo','메모','area']],
   budget:[['name','항목',''],['v','금액','v']],
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['map','구글 지도 링크','url'],['name','숙소 이름',''],['price','요금',''],['addr','주소',''],['memo','메모',''],['url','예약 링크 (선택)','url']],
@@ -285,6 +290,7 @@ function makeRow(name,id){
   const path=name+'/'+id;
   FIELDS[kind(name)].forEach(([key,label,type])=>{
     const i=el(type==='area'?'textarea':'input',{disabled:!writable,className:type,placeholder:label});i.dataset.k=key;i.setAttribute('aria-label',label);i.maxLength=300;if(type==='area'){i.rows=2;i.style.minHeight='0'}
+    if(kind(name)==='day'&&key==='memo'){i.className='memo';i.maxLength=3000;i.onfocus=()=>{row.classList.add('open');fitMemo(row)};i.addEventListener('input',()=>fitMemo(row))}
     if(type==='check')i.type='checkbox';
     if(kind(name)==='day'&&(key==='time'||key==='end')){i.readOnly=true;i.placeholder=key==='time'?'🕒 시작':'끝';i.classList.add('glass');i.onclick=()=>openTimes(i);
       i.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openTimes(i)}}}
@@ -312,7 +318,10 @@ function makeRow(name,id){
     pick.onclick=()=>openFoods(pick,p=>{row.querySelector('[data-k=title]').value=p.name;row.dataset.place=p.id;syncPlaces();write(path,()=>db.doc(path).update({title:p.name,place:p.id}))});
     const tomap=el('button',{type:'button',className:'see tomap',textContent:'📍 지도에서 보기',hidden:true});
     tomap.onclick=()=>{picked=row.dataset.place;route=false;mapTab=null;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
-    const acts=el('div',{className:'acts'});acts.append(pick,tomap);row.appendChild(acts);
+    const more=el('button',{type:'button',className:'see memomore',hidden:true});
+    more.onpointerdown=e=>e.preventDefault(); // 입력 중에 눌러도 버튼 위치가 흔들리지 않게
+    more.onclick=()=>{const t=row.querySelector('textarea.memo');if(row.classList.toggle('open')===false)t.blur();fitMemo(row)};
+    const acts=el('div',{className:'acts'});acts.append(more,pick,tomap);row.appendChild(acts);
   }
   if(name==='food'||name==='hotels'){
     const see=el('button',{type:'button',className:'see',textContent:'📍 지도에서 보기'});
@@ -410,6 +419,17 @@ function drawTimeline(){
   });
 }
 addEventListener('resize',()=>{clearTimeout(drawTimeline.t);drawTimeline.t=setTimeout(drawTimeline,150)});
+// 접으면 두 줄, 펼치면 글 전체가 보이도록 높이를 맞춥니다.
+function fitMemo(row){
+  const t=row.querySelector('textarea.memo'),b=row.querySelector('.memomore');if(!t||!b||!t.offsetParent)return;
+  t.style.height='';const short=t.clientHeight,full=t.scrollHeight,open=row.classList.contains('open');
+  b.hidden=full<=short+2;
+  if(open&&!b.hidden)t.style.height=full+t.offsetHeight-short+'px';
+  b.textContent=open?'▲ 메모 접기':'▼ 메모 펼치기';b.setAttribute('aria-expanded',open);
+  if(!open)t.scrollTop=0;
+}
+function fitMemos(){document.querySelectorAll('.plan .row').forEach(fitMemo)}
+addEventListener('resize',fitMemos);
 // 시간이 빠른 순, 시간을 안 적은 일정은 맨 아래.
 let focusNew=null;
 const timeKey=d=>(/^\d{1,2}:\d{2}/.test(d.time||'')?String(d.time).padStart(5,'0'):'99:99')+'_'+String(d.order||0).padStart(15,'0');
@@ -439,7 +459,7 @@ function watchList(name){
     if(isDay){
       const added=focusNew&&focusNew.n===name&&docs.find(x=>x.order===focusNew.order);
       if(added){focusNew=null;box.querySelector(`[data-id="${CSS.escape(added.id)}"] input`).focus()}
-      arrange(box);syncPlaces();
+      arrange(box);syncPlaces();fitMemos();
       (dayData=dayData||{})[name]=docs;drawTimeline();
       const n=+name.slice(3)-1;$('tabs').children[n].dataset.n=docs.length||'';
     }
