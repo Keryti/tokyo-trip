@@ -35,9 +35,9 @@ header p{margin:6px 0 0;color:var(--sub)}
 .pin{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 11px}
 .pin[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:var(--bg)}
 #gmap{width:100%;height:340px;border:0;border-radius:12px;margin-top:10px}</style>
-<style>button.act:is([data-add],#applyHotel,#applyFood,#applyStay){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
-button.act:is([data-add],#applyHotel,#applyFood,#applyStay):enabled:active,button.act:is([data-add],#applyHotel,#applyFood,#applyStay):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
-@media (hover:hover){button.act:is([data-add],#applyHotel,#applyFood,#applyStay):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
+<style>button.act:is([data-add],#applyHotel,#applyFood,#applyStay,#applySpot){background:linear-gradient(var(--ai),var(--ai)) left/0% 100% no-repeat;transition:background-size .35s ease,color .35s ease}
+button.act:is([data-add],#applyHotel,#applyFood,#applyStay,#applySpot):enabled:active,button.act:is([data-add],#applyHotel,#applyFood,#applyStay,#applySpot):enabled:focus-visible{background-size:100% 100%;color:var(--bg)}
+@media (hover:hover){button.act:is([data-add],#applyHotel,#applyFood,#applyStay,#applySpot):enabled:hover{background-size:100% 100%;color:var(--bg)}}</style>
 <style>header input{background:transparent;border-color:transparent;padding:2px 0;font-weight:inherit}header input:enabled:hover,header input:focus{border-color:var(--line)}</style>
 
 
@@ -104,6 +104,14 @@ label.f{display:block;font-weight:700;margin-bottom:6px}
 <h3 class="listname">📋 맛집 목록</h3>
 <div class="items" id="food"></div><div class="empty">아직 담은 맛집이 없어요</div></div>
 </section>
+<section class="panel p-spot">
+<h2>🗼 관광·쇼핑</h2>
+<div class="card cards"><input id="spotLink" aria-label="관광·쇼핑 구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
+<button class="act" id="applySpot" disabled>링크로 장소 추가</button><p class="sub" id="spotMsg" role="status"></p>
+<p class="sub" style="margin:0">추가한 곳은 위 맛집리스트 지도의 🗼 관광·쇼핑 버튼에서 볼 수 있어요.</p>
+<h3 class="listname">📋 관광·쇼핑 목록</h3>
+<div class="items" id="spots"></div><div class="empty">아직 담은 장소가 없어요</div></div>
+</section>
 <section class="panel p-hotel">
 <h2>🏨 숙소</h2>
 <div class="card cards"><input id="hotelMap" aria-label="숙소 구글 지도 링크" placeholder="구글 지도 링크 붙여 넣기" disabled>
@@ -141,16 +149,16 @@ main{max-width:720px}
 .food-map{margin-top:10px}.food-map:has(#gmap[hidden]){display:none}
 #gmap{margin:0;display:block}#gmap[hidden]{display:none}
 .listname{font-size:1rem;margin:18px 0 8px;color:var(--ai)}
-#food,#hotels{counter-reset:item}
-.cards :is(#food,#hotels) .row{grid-template-columns:28px minmax(0,1fr) 72px;gap:6px 8px;align-items:center}
-:is(#food,#hotels) .row::before{counter-increment:item;content:counter(item);grid-column:1;grid-row:1;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--ai);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
-.cards :is(#food,#hotels) .row.on{border-color:var(--ai)}:is(#food,#hotels) .row.on::before{background:var(--ai);color:var(--bg)}
-:is(#food,#hotels) input[data-k=map]{display:none}
-:is(#food,#hotels) input[data-k=name]{grid-column:2;font-weight:700}
-#food input[data-k=rating]{grid-column:3}#hotels input[data-k=name]{grid-column:2/4}
-:is(#food,#hotels) input[data-k=addr],:is(#food,#hotels) input[data-k=memo],#hotels input[data-k=price],#hotels input[data-k=url]{grid-column:2/4}
-:is(#food,#hotels) .acts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;white-space:nowrap}
-:is(#food,#hotels) .acts .del{margin-left:auto}
+#food,#hotels,#spots{counter-reset:item}
+.cards :is(#food,#hotels,#spots) .row{grid-template-columns:28px minmax(0,1fr) 72px;gap:6px 8px;align-items:center}
+:is(#food,#hotels,#spots) .row::before{counter-increment:item;content:counter(item);grid-column:1;grid-row:1;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--ai);font-weight:700;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.cards :is(#food,#hotels,#spots) .row.on{border-color:var(--ai)}:is(#food,#hotels,#spots) .row.on::before{background:var(--ai);color:var(--bg)}
+:is(#food,#hotels,#spots) input[data-k=map]{display:none}
+:is(#food,#hotels,#spots) input[data-k=name]{grid-column:2;font-weight:700}
+:is(#food,#spots) input[data-k=rating]{grid-column:3}#hotels input[data-k=name]{grid-column:2/4}
+:is(#food,#hotels,#spots) input[data-k=addr],:is(#food,#hotels,#spots) input[data-k=memo],#hotels input[data-k=price],#hotels input[data-k=url]{grid-column:2/4}
+:is(#food,#hotels,#spots) .acts{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;white-space:nowrap}
+:is(#food,#hotels,#spots) .acts .del{margin-left:auto}
 .see{font:inherit;font-size:.85rem;cursor:pointer;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:4px 11px}
 .see[hidden]{display:none}
 #hotelPins{margin-bottom:8px}
@@ -161,17 +169,17 @@ main{max-width:720px}
 .p-memo{display:flex;flex-direction:column}.p-memo>.card{flex:1;display:flex}.p-memo textarea{flex:1;min-height:180px}
 @media (min-width:760px){main{max-width:1100px;padding-left:24px;padding-right:24px}
 .dash{grid-template-columns:repeat(2,minmax(0,1fr))}
-.p-flight,.p-plan,.p-food,.p-hotel{grid-column:1/-1}
+.p-flight,.p-plan,.p-food,.p-spot,.p-hotel{grid-column:1/-1}
 .flights{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:1100px){main{max-width:1760px}
 #gmap{height:420px}
-.cards :is(#food,#hotels) .row{grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.8fr);margin-bottom:6px}
-#food input[data-k=name],#hotels input[data-k=name]{grid-column:2;grid-row:1}
-#food input[data-k=rating],#hotels input[data-k=price]{grid-column:3;grid-row:1}
-:is(#food,#hotels) input[data-k=addr]{grid-column:4;grid-row:1}
-#food input[data-k=memo]{grid-column:2/4;grid-row:2}#hotels input[data-k=memo]{grid-column:2;grid-row:2}
+.cards :is(#food,#hotels,#spots) .row{grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.8fr);margin-bottom:6px}
+#food input[data-k=name],#spots input[data-k=name],#hotels input[data-k=name]{grid-column:2;grid-row:1}
+#food input[data-k=rating],#spots input[data-k=rating],#hotels input[data-k=price]{grid-column:3;grid-row:1}
+:is(#food,#hotels,#spots) input[data-k=addr]{grid-column:4;grid-row:1}
+:is(#food,#spots) input[data-k=memo]{grid-column:2/4;grid-row:2}#hotels input[data-k=memo]{grid-column:2;grid-row:2}
 #hotels input[data-k=url]{grid-column:3;grid-row:2}
-:is(#food,#hotels) .acts{grid-column:4;grid-row:2}}
+:is(#food,#hotels,#spots) .acts{grid-column:4;grid-row:2}}
 </style>
 <style>
 .plan .items{position:relative}
@@ -280,6 +288,7 @@ const FIELDS={
   todo:[['done','완료','check'],['text','할 일','']],
   hotels:[['map','구글 지도 링크','url'],['name','숙소 이름',''],['price','요금',''],['addr','주소',''],['memo','메모',''],['url','예약 링크 (선택)','url']],
   tips:[['text','주의사항','area']],
+  spots:[['map','구글 지도 링크','url'],['name','장소 이름',''],['rating','평점',''],['addr','주소',''],['memo','메모 (운영시간·살 것)','']],
   food:[['map','구글 지도 링크','url'],['name','가게 이름',''],['rating','평점',''],['addr','주소',''],['memo','메모 (지역·메뉴·영업일)','']]
 };
 const kind=n=>n.startsWith('day')?'day':n;
@@ -297,7 +306,7 @@ function makeRow(name,id){
     if(type==='v'){i.type='number';i.step='any'}
     i.oninput=()=>{if(name==='budget')total()};
     i.onchange=async()=>{
-      if((name==='food'||name==='hotels')&&key==='map'){
+      if((name==='food'||name==='hotels'||name==='spots')&&key==='map'){
         const p=await readPlace(i.value);
         const data=p?{map:p.map,lat:p.lat,lng:p.lng,addr:p.addr,...(p.name&&{name:p.name})}:{map:i.value,lat:null,lng:null};
         if(p)i.value=p.map;picked=id;return write(path,()=>db.doc(path).update(data));
@@ -307,14 +316,14 @@ function makeRow(name,id){
     row.appendChild(i);
   });
   if(name==='hotels'){const a=el('a',{textContent:'예약 링크 열기',hidden:true,className:'book'});a.target='_blank';a.rel='noopener';row.appendChild(a)}
-  if(name==='food'){const a=el('a',{textContent:'구글 지도 열기',hidden:true,className:'gopen'});a.target='_blank';a.rel='noopener';row.appendChild(a)}
+  if(name==='food'||name==='spots'){const a=el('a',{textContent:'구글 지도 열기',hidden:true,className:'gopen'});a.target='_blank';a.rel='noopener';row.appendChild(a)}
   const del=el('button',{className:'del',textContent:'삭제',disabled:!writable});
   del.onclick=()=>{ if(del.dataset.sure){write(path,()=>db.doc(path).delete())} else {del.dataset.sure=1;del.textContent='정말 삭제?';setTimeout(()=>{delete del.dataset.sure;del.textContent='삭제'},3000)} };
   const memo=row.querySelector('.memo');
   memo?row.insertBefore(del,memo):row.appendChild(del);
   if(kind(name)==='day'){
     row.querySelector('[data-k=end]').before(el('span',{className:'tilde',textContent:'~'}));
-    const pick=el('button',{type:'button',className:'see pickfood',textContent:'🍜 맛집에서 고르기',disabled:!writable});
+    const pick=el('button',{type:'button',className:'see pickfood',textContent:'📍 맛집·관광지에서 고르기',disabled:!writable});
     pick.onclick=()=>openFoods(pick,p=>{row.querySelector('[data-k=title]').value=p.name;row.dataset.place=p.id;syncPlaces();write(path,()=>db.doc(path).update({title:p.name,place:p.id}))});
     const tomap=el('button',{type:'button',className:'see tomap',textContent:'📍 지도에서 보기',hidden:true});
     tomap.onclick=()=>{picked=row.dataset.place;route=false;mapTab=null;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
@@ -323,11 +332,11 @@ function makeRow(name,id){
     more.onclick=()=>{const t=row.querySelector('textarea.memo');if(row.classList.toggle('open')===false)t.blur();fitMemo(row)};
     const acts=el('div',{className:'acts'});acts.append(more,pick,tomap);row.appendChild(acts);
   }
-  if(name==='food'||name==='hotels'){
+  if(name==='food'||name==='hotels'||name==='spots'){
     const see=el('button',{type:'button',className:'see',textContent:'📍 지도에서 보기'});
     see.onclick=()=>{picked=id;route=false;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};
     const acts=el('div',{className:'acts'});acts.append(see);
-    if(name==='food'){const way=el('button',{type:'button',className:'see way',textContent:'🏨 숙소에서 가는 길',hidden:true});
+    if(name!=='hotels'){const way=el('button',{type:'button',className:'see way',textContent:'🏨 숙소에서 가는 길',hidden:true});
       way.onclick=()=>{picked=id;route=true;drawMap();$('gmap').scrollIntoView({behavior:'smooth',block:'nearest'})};acts.append(way)}
     const g=el('a',{textContent:'구글 지도 열기',hidden:true,className:'gopen'});
     if(name==='hotels'){g.target='_blank';g.rel='noopener';const book=row.querySelector('a.book');acts.append(g,book)}else acts.append(row.querySelector('a.gopen'));
@@ -368,12 +377,12 @@ function openTimes(input){
   grid.scrollTop=mark.offsetTop-grid.offsetTop-40;
 }
 function openFoods(anchor,pick){
-  const list=places.filter(p=>p.name);
-  const kids=list.map(p=>popButton('slot wide','🍜 '+p.name,()=>{closePop();pick(p)}));
-  if(!list.length)kids.push(el('p',{className:'sub',textContent:'맛집리스트에 먼저 가게를 추가해 주세요.'}));
-  openPop(anchor,'맛집 고르기',kids);
+  const list=[...places,...spots].filter(p=>p.name);
+  const kids=list.map(p=>popButton('slot wide',(spots.includes(p)?'🗼 ':'🍜 ')+p.name,()=>{closePop();pick(p)}));
+  if(!list.length)kids.push(el('p',{className:'sub',textContent:'맛집리스트나 관광·쇼핑에 먼저 장소를 추가해 주세요.'}));
+  openPop(anchor,'장소 고르기',kids);
 }
-function syncPlaces(){document.querySelectorAll('.plan .row').forEach(r=>{const b=r.querySelector('.tomap');if(b)b.hidden=!places.some(p=>p.id===r.dataset.place)})}
+function syncPlaces(){document.querySelectorAll('.plan .row').forEach(r=>{const b=r.querySelector('.tomap');if(b)b.hidden=![...places,...spots].some(p=>p.id===r.dataset.place)})}
 // 선택한 날의 일정을 가로 타임라인(시간 막대 + 깃발)으로 그립니다.
 var dayData,curDay;
 function drawTimeline(){
@@ -393,7 +402,7 @@ function drawTimeline(){
   const colors=['#3d9bff','#3fbf4e','#f0768b','#f29d1f','#8b7cf6','#5f6670'];
   const rights=[],items=list.map((it,n)=>{
     const color=colors[n%colors.length],flag=el('button',{type:'button',className:'flag',title:hm(it.s)+' ~ '+hm(it.e)+' '+(it.d.title||'')});
-    const mark=el('i',{textContent:it.d.place?'🍜':String(n+1)});mark.style.background=color;
+    const mark=el('i',{textContent:it.d.place?(spots.some(p=>p.id===it.d.place)?'🗼':'🍜'):String(n+1)});mark.style.background=color;
     const text=el('span',{textContent:it.d.title||'(활동 미입력)'});text.appendChild(el('small',{textContent:hm(it.s)+'~'+hm(it.e)}));
     flag.append(mark,text);flag.onclick=()=>{const r=document.querySelector('#day'+(i+1)+' [data-id="'+CSS.escape(it.d.id)+'"]');if(r){r.scrollIntoView({behavior:'smooth',block:'center'});r.querySelector('[data-k=title]').focus({preventScroll:true})}};
     inner.appendChild(flag);
@@ -463,8 +472,8 @@ function watchList(name){
       (dayData=dayData||{})[name]=docs;drawTimeline();
       const n=+name.slice(3)-1;$('tabs').children[n].dataset.n=docs.length||'';
     }
-    if(name==='food'){
-      places=docs;syncPlaces();
+    if(name==='food'||name==='spots'){
+      if(name==='food')places=docs;else spots=docs;syncPlaces();
       docs.forEach(d=>{const a=box.querySelector(`[data-id="${CSS.escape(d.id)}"] a.gopen`),u=String(d.map||'');
         const href=u.startsWith('https://')?u:d.name?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.name+' 도쿄'):'';
         a.hidden=!href;if(href)a.href=href});
@@ -592,7 +601,7 @@ function start(){
     },fail);
     box.onchange=()=>{air();saveFlight(id)};
   });
-  ['day1','day2','day3','day4','todo','hotels','food'].forEach(watchList);
+  ['day1','day2','day3','day4','todo','hotels','food','spots'].forEach(watchList);
 }
 
 if(!window.firebase||!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).startsWith('여기')){
@@ -681,26 +690,26 @@ async function readPlace(text){
   if(!p.name){const before=String(text).split(url)[0].trim().split('\n')[0];if(before&&before.length<=80)p.name=before}
   return {map:url,name:p.name||'',addr:p.addr||'',lat:p.lat??null,lng:p.lng??null,failed};
 }
-let picked=null,places=[],hotels=[],route=false,baseId=null,mapTab=null,shownId=null;
+let picked=null,places=[],spots=[],hotels=[],route=false,baseId=null,mapTab=null,shownId=null;
 const mapQuery=d=>d.lat!=null&&d.lng!=null?d.lat+','+d.lng:d.name?d.name+' '+(d.addr||'도쿄'):'';
 // 지도 하나에 숙소와 맛집을 함께 보여 줍니다. route 이면 숙소에서 맛집까지 가는 길.
 function drawMap(){
-  const hs=hotels.filter(mapQuery),fs=places.filter(mapQuery),frame=$('gmap');
-  const cur=[...fs,...hs].find(d=>d.id===picked)||fs[0]||hs[0];
+  const hs=hotels.filter(mapQuery),fs=places.filter(mapQuery),ss=spots.filter(mapQuery),frame=$('gmap');
+  const cur=[...fs,...ss,...hs].find(d=>d.id===picked)||fs[0]||ss[0]||hs[0];
   const isStay=!!cur&&hs.includes(cur);
   if(isStay){baseId=cur.id;route=false}
   const base=hs.find(d=>d.id===baseId)||hs[0],way=route&&!!base&&!!cur&&!isStay;
   frame.hidden=!cur;
-  document.querySelectorAll('#food .row,#hotels .row').forEach(r=>r.classList.toggle('on',!!cur&&(r.dataset.id===cur.id||(way&&r.dataset.id===base.id))));
-  document.querySelectorAll('#food .way').forEach(b=>b.hidden=!base);
+  document.querySelectorAll('#food .row,#hotels .row,#spots .row').forEach(r=>r.classList.toggle('on',!!cur&&(r.dataset.id===cur.id||(way&&r.dataset.id===base.id))));
+  document.querySelectorAll('#food .way,#spots .way').forEach(b=>b.hidden=!base);
   // 지도 위 '숙소 / 맛집' 버튼과 등록한 곳 목록. 다른 곳이 선택되면 그 종류의 목록을 보여 줍니다.
   if((cur&&cur.id)!==shownId){shownId=cur&&cur.id;mapTab=null}
-  const tab=mapTab||(isStay?'hotels':'food'),list=tab==='hotels'?hs:fs,icon=tab==='hotels'?'🏨 ':'🍜 ';
+  const tab=mapTab||(isStay?'hotels':ss.includes(cur)?'spots':'food'),list={hotels:hs,food:fs,spots:ss}[tab],icon={hotels:'🏨 ',food:'🍜 ',spots:'🗼 '}[tab];
   const btn=(cls,text,on,click)=>{const x=el('button',{type:'button',className:cls,textContent:text});x.setAttribute('aria-pressed',on);x.onclick=click;return x};
   const seg=el('div',{className:'seg'}),chips=el('div',{className:'chips'});
-  [['hotels','🏨 숙소',hs.length],['food','🍜 맛집',fs.length]].forEach(([k,t,n])=>seg.appendChild(btn('segbtn',t+' '+n,k===tab,()=>{mapTab=k;drawMap()})));
+  [['hotels','🏨 숙소',hs.length],['food','🍜 맛집',fs.length],['spots','🗼 관광·쇼핑',ss.length]].forEach(([k,t,n])=>seg.appendChild(btn('segbtn',t+' '+n,k===tab,()=>{mapTab=k;drawMap()})));
   chips.replaceChildren(...list.map(d=>btn('pin',icon+(d.name||'이름 없음'),d===cur||(way&&d===base),()=>{picked=d.id;route=false;mapTab=tab;shownId=d.id;drawMap()})));
-  if(!list.length)chips.appendChild(el('span',{className:'sub',textContent:tab==='hotels'?'등록한 숙소가 없어요':'등록한 맛집이 없어요'}));
+  if(!list.length)chips.appendChild(el('span',{className:'sub',textContent:{hotels:'등록한 숙소가 없어요',food:'등록한 맛집이 없어요',spots:'등록한 관광·쇼핑 장소가 없어요'}[tab]}));
   $('hotelPins').replaceChildren(seg,chips);
   if(!cur)return;
   const e=encodeURIComponent,src='https://maps.google.com/maps?'+(way?'saddr='+e(mapQuery(base))+'&daddr='+e(mapQuery(cur))+'&dirflg=r':'q='+e(mapQuery(cur))+'&z=16')+'&hl=ko&output=embed';
@@ -716,6 +725,7 @@ async function addPlace(kind,input,button,msg,extra){
   $(msg).textContent=p.name?p.name+'을(를) 추가했어요.':'추가했지만 이름을 읽지 못했어요. 이름을 직접 적어 주세요.';
 }
 $('applyFood').onclick=()=>addPlace('food','foodLink','applyFood','foodMsg',{rating:''});
+$('applySpot').onclick=()=>addPlace('spots','spotLink','applySpot','spotMsg',{rating:''});
 $('applyStay').onclick=()=>addPlace('hotels','hotelMap','applyStay','stayMsg',{price:'',url:''});
 </script>
 </main>
